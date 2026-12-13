@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "botpods",
+  "description": "Skills that teach coding agents to work with the BotPods platform API.",
+  "owner": {
+    "name": "BotPods",
+    "url": "https://github.com/botpods-dev"
+  },
+  "plugins": [
+    {
+      "name": "botpods",
+      "source": "./plugins/botpods",
+      "description": "BotPods platform skills: concepts, auth, agents, sessions, MCP connections, automation and sandbox pools.",
+      "category": "development",
+      "tags": ["botpods", "agents", "api"]
+    }
+  ]
+}
