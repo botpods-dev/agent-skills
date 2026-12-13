@@ -2,10 +2,7 @@
   "mcpServers": {
     "botpods": {
       "type": "http",
-      "url": "https://platform.botpods.app/mcp",
-      "headers": {
-        "Authorization": "Bearer ${BOTPODS_API_TOKEN}"
-      }
+      "url": "https://platform.botpods.app/mcp"
     }
   }
 }

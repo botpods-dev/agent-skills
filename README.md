@@ -15,11 +15,14 @@ Documentation: https://bot-pods.mintlify.site. API base URL: `https://platform.b
 
 ## 1. Give your agent access
 
-The skills call the BotPods API with a service-account token. You create it once, in the [platform console](https://platform.botpods.app):
+There are two ways. Use OAuth sign-in with the hosted MCP server (section 3) when you work interactively: no token to create or store. Use a service-account token for CI and headless runs, and for the REST API.
 
-1. **Roles**: create a role with the smallest preset that covers the job (below).
-2. **Service accounts**: create a service account and attach the role.
-3. **Credentials**: generate an API token with an **expiry**. It is shown once.
+- **OAuth (recommended)**: add `https://platform.botpods.app/mcp` to your client with no header. The client opens your browser, you sign in to the BotPods console, pick a tenant and the access to grant, and the agent acts as you with your current role narrowed to what you granted. See [Scope presets](#scope-presets) for the access levels. You can revoke it any time in the console under Connect your agent, then Connected apps.
+- **Service-account token (CI and headless)**: created once in the [platform console](https://platform.botpods.app):
+
+  1. **Roles**: create a role with the smallest preset that covers the job (below).
+  2. **Service accounts**: create a service account and attach the role.
+  3. **Credentials**: generate an API token with an **expiry**. It is shown once.
 
 Then export it in the shell where your agent runs. **Never paste the token into the chat with the agent or commit it.**
 
@@ -46,7 +49,7 @@ Step-by-step guide: https://bot-pods.mintlify.site/guides/agents/connect-your-ag
 | Build | Read-only plus `agents:write`, `environments:write`, `connections:write`, `secrets:write` |
 | Operate | Build plus `sessions:write`, `runs:write`, `schedules:write`, `triggers:write`, `webhooks:write` |
 
-Start with Read-only to explore, Build to create agents, Operate to run and automate them. Secret values are write-only: no scope can read them back.
+Start with Read-only to explore, Build to create agents, Operate to run and automate them. When you sign in with OAuth you choose one of these presets (or specific scopes) on the consent screen. Governance (members, roles, service accounts, tenant settings) can never be granted. Secret values are write-only: no scope can read them back.
 
 ## 2. Install the skills
 
@@ -78,14 +81,64 @@ Copy any folder under `skills/` into your agent's skills directory (for example 
 
 ## 3. Hosted MCP server
 
-BotPods also runs an MCP server at `https://platform.botpods.app/mcp` (Streamable HTTP, stateless). It uses the same service-account token as the REST API, sent as `Authorization: Bearer <token>`. `tools/list` is filtered by the token's scopes. OAuth sign-in is coming soon; for now use a token.
+BotPods runs an MCP server at `https://platform.botpods.app/mcp` (Streamable HTTP, stateless). It supports OAuth sign-in (MCP authorization with PKCE, dynamic client registration and Client ID Metadata Documents) and, for CI and headless use, the same service-account token as the REST API sent as `Authorization: Bearer <token>`. `tools/list` is filtered by the granted scopes.
 
 Tools are prefixed `botpods_`: agents, models and environments, sessions and runs (including approve, reject, answer and cancel), MCP connections, schedules, usage, plus `botpods_api_search` and `botpods_api_call` for any other `/v1/...` operation and `botpods_console_guide` for where to do something in the console. Not available over MCP: token exchange, WebSocket and SSE streams (poll with `botpods_get_session_events`), binary uploads and downloads, the pool connector protocol, and governance (members, roles, service accounts, tenant settings). Tool errors for those include a `console` object with a link and steps.
 
-Export `BOTPODS_API_TOKEN` as in step 1, then:
+### Sign in with OAuth (default)
 
-- **Claude Code plugin**: installing the plugin (step 2) adds the server automatically. `BOTPODS_API_TOKEN` must be set in the environment Claude Code starts from.
+Add the URL with no header. When the client connects, it opens your browser: sign in to the BotPods console, pick a tenant and the access to grant (Read-only, Build or Operate, or specific scopes), and approve. The agent then acts as you, with your current role narrowed to what you granted. OAuth tokens work on `/mcp` only, not on the REST API.
+
+- **Claude Code plugin**: installing the plugin (step 2) adds the server. Run `/mcp`, select `botpods` and authenticate.
 - **Claude Code, manual**:
+
+  ```bash
+  claude mcp add --transport http botpods https://platform.botpods.app/mcp
+  ```
+
+  Then run `/mcp`, select `botpods` and sign in in the browser.
+
+- **Cursor** (`~/.cursor/mcp.json`):
+
+  ```json
+  {
+    "mcpServers": {
+      "botpods": { "url": "https://platform.botpods.app/mcp" }
+    }
+  }
+  ```
+
+- **VS Code** (`.vscode/mcp.json`):
+
+  ```json
+  {
+    "servers": {
+      "botpods": { "type": "http", "url": "https://platform.botpods.app/mcp" }
+    }
+  }
+  ```
+
+- **Codex** (`~/.codex/config.toml`), then sign in:
+
+  ```toml
+  [mcp_servers.botpods]
+  url = "https://platform.botpods.app/mcp"
+  ```
+
+  ```bash
+  codex mcp login botpods
+  ```
+
+- **claude.ai**: Settings, Connectors, Add custom connector, with the URL `https://platform.botpods.app/mcp`.
+
+If a tool call is denied because the scope was not granted to this connection, reconnect with a wider access level: in Claude Code run `/mcp` and re-authenticate (or remove and re-add the server), or revoke the connection in the console (Connect your agent, Connected apps) and sign in again. If your role itself lacks the permission, ask a tenant admin.
+
+### Service-account token (CI and headless)
+
+Clients that cannot open a browser (CI, `claude -p`, scripts) use a token. Export `BOTPODS_API_TOKEN` as in step 1, then add the server with the header:
+
+- **Claude Code plugin**: the plugin configures OAuth. For headless runs use the manual command below.
+- **Claude Code**:
 
   ```bash
   claude mcp add --transport http botpods https://platform.botpods.app/mcp --header "Authorization: Bearer $BOTPODS_API_TOKEN"
@@ -129,9 +182,11 @@ Export `BOTPODS_API_TOKEN` as in step 1, then:
   bearer_token_env_var = "BOTPODS_API_TOKEN"
   ```
 
+The REST API (`https://platform.botpods.app/v1`) also takes the token: `Authorization: Bearer $BOTPODS_API_TOKEN`.
+
 ## What the agent will and will not do
 
-- It reads the token only from `BOTPODS_API_TOKEN`; it never asks you to paste it.
+- It prefers the hosted MCP server with OAuth sign-in. When it needs a token (REST API, CI) it reads it only from `BOTPODS_API_TOKEN`; it never asks you to paste it.
 - It reads state before it writes, and asks you to confirm before anything destructive or costly: archiving or deleting, cancelling runs, creating schedules or triggers, handling secrets, starting sessions.
 - When something cannot be done through the API (team members, roles, service accounts, tenant settings, plan limits, the audit log UI, widening its own access), it tells you why and sends you to the right console page with short steps. The table is in [`skills/botpods-platform/references/console.md`](skills/botpods-platform/references/console.md).
 
