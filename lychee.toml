@@ -1,0 +1,14 @@
+# Link checker configuration (lychee).
+max_retries = 3
+timeout = 30
+accept = ["200..=299", "403", "429"]
+exclude = [
+  # Placeholder hosts used in examples
+  '^https://example\.com',
+  '^https://mcp\.example\.com',
+  '^https://api\.example\.com',
+  # The console redirects signed-out visitors to its sign-in page
+  '^https://platform\.botpods\.app/.+',
+  # Added to the docs together with this repository; remove once published
+  '^https://bot-pods\.mintlify\.site/guides/agents/connect-your-agent',
+]

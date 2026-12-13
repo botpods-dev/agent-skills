@@ -1,0 +1,51 @@
+# Console hand-off
+
+Use this table when an operation is not available through the API (or a call was denied) and the user must do it in the BotPods console at https://platform.botpods.app. If a tool error or a hosted MCP guide returns a `console` object, prefer that; this table mirrors it.
+
+Always tell the user (1) why you cannot do it, (2) the link, (3) the steps, (4) the how-to doc, and (5) how you will confirm afterwards. The console redirects to sign-in first, then to the page, so the links work for a signed-in or signed-out user. The user must be a member of the tenant with the needed console permissions (an Administrator can do everything).
+
+Docs host: https://bot-pods.mintlify.site
+
+## Governance and access
+
+| The user needs to... | Console page | Steps | How-to |
+| --- | --- | --- | --- |
+| Invite or remove a teammate, change a member's roles | [/users](https://platform.botpods.app/users) (Users & Team, tab Console Team) | Add Member, enter the email, add at least one role binding, Save Member. No email is sent: tell the teammate to sign in with that exact address. | [Team, tenants and settings](https://bot-pods.mintlify.site/guides/team-and-tenants) |
+| Create or edit a role, widen or narrow scopes | [/roles](https://platform.botpods.app/roles) | Create Role, name it, tick the scopes (see the Scope presets in `botpods-platform`), Create Role. Attach it under Service Accounts or Users & Team. | [Roles and scopes](https://bot-pods.mintlify.site/guides/roles-and-scopes) |
+| Create a service account, attach a role, make or revoke a token | [/service-accounts](https://platform.botpods.app/service-accounts) | Create Service Account, pick a Role (optionally restrict to agents or end users), Create. Open its drawer, Credentials tab, choose a Token expiry, Generate API Token, copy it once into `BOTPODS_API_TOKEN` in their shell. | [Authentication](https://bot-pods.mintlify.site/guides/authentication) |
+| Rename the tenant, set the model-provider key, delete the tenant | [/settings](https://platform.botpods.app/settings) | Open Settings. Administrators only. | [Team, tenants and settings](https://bot-pods.mintlify.site/guides/team-and-tenants) |
+| Connect a coding agent or widen its access | [/connect-agent](https://platform.botpods.app/connect-agent) (Connect your agent) | Follow the page: pick a scope preset, create the service account and token, set the environment variables, install the skills. | [Connect your coding agent](https://bot-pods.mintlify.site/guides/agents/connect-your-agent) |
+| See or raise plan limits (agents, sessions, hosted compute, ...) | [/plan-limits](https://platform.botpods.app/plan-limits) (Plan & limits) | Read what the plan includes and current usage. Plan changes are not available through the API. | [Errors, limits and pagination](https://bot-pods.mintlify.site/guides/errors) |
+| Read or export the audit log in the UI | [/audit-logs](https://platform.botpods.app/audit-logs) | Filter by actor, action, outcome and date; export JSONL or CSV. (Reading is also possible with `GET /audit-logs` and `audit:read`.) | [Audit log](https://bot-pods.mintlify.site/guides/audit-log) |
+| Set tenant budget caps | [/usage](https://platform.botpods.app/usage) (Usage & Budgets) | Fill Tenant Budget Controls (daily and monthly USD), Save Budgets. | [Usage and budgets](https://bot-pods.mintlify.site/guides/usage-and-budgets) |
+
+## File uploads
+
+| The user needs to... | Where | Steps | How-to |
+| --- | --- | --- | --- |
+| Give an agent an image | API: `POST /sessions/{id}/attachments` (needs `sessions:write`, max 10 MB, images only), then reference it in a message. | See `botpods-sessions`. | [Sessions and runs](https://bot-pods.mintlify.site/guides/sessions-and-runs) |
+| Give an agent any other file | The API has no general file upload. Ask the user to chat with the agent in the console Playground at [/playground](https://platform.botpods.app/playground), or to make the file reachable by URL and let the agent download it with its shell tool. | Confirm the agent has the `bash` tool and, for downloads, the right allowed hosts. | [Sessions and runs](https://bot-pods.mintlify.site/guides/sessions-and-runs) |
+
+## Resource pages (when the user wants to see or edit things visually)
+
+| Resource | Console page | How-to |
+| --- | --- | --- |
+| Agents (create, publish, archive) | [/agents](https://platform.botpods.app/agents) | [Agents](https://bot-pods.mintlify.site/guides/agents) |
+| Chat with an agent, approve tool calls | [/playground](https://platform.botpods.app/playground) | [Sessions and runs](https://bot-pods.mintlify.site/guides/sessions-and-runs) |
+| Environments and sandbox pools | [/environments](https://platform.botpods.app/environments) | [Environments](https://bot-pods.mintlify.site/guides/environments), [Sandbox pools](https://bot-pods.mintlify.site/guides/sandbox-pools) |
+| MCP connections (add, OAuth authorize) | [/mcp-servers](https://platform.botpods.app/mcp-servers) | [MCP connections](https://bot-pods.mintlify.site/guides/mcp-connections) |
+| Secrets vault | [/secrets](https://platform.botpods.app/secrets) | [Secrets](https://bot-pods.mintlify.site/guides/secrets) |
+| Schedules and webhook triggers | [/automations](https://platform.botpods.app/automations) | [Schedules and triggers](https://bot-pods.mintlify.site/guides/automations) |
+| Outbound webhooks | [/webhooks](https://platform.botpods.app/webhooks) | [Outbound webhooks](https://bot-pods.mintlify.site/guides/webhooks) |
+| Tenant default model, prompt and run limits | [/runtime-settings](https://platform.botpods.app/runtime-settings) | [Models and settings](https://bot-pods.mintlify.site/guides/models-and-settings) |
+| Usage and budgets | [/usage](https://platform.botpods.app/usage) | [Usage and budgets](https://bot-pods.mintlify.site/guides/usage-and-budgets) |
+| End users (managed users, budgets) | [/users](https://platform.botpods.app/users) (tab Managed Runtime Users) | [End users](https://bot-pods.mintlify.site/guides/runtime-users) |
+
+## Typical hand-offs
+
+- `403 insufficient_scope` on a write: the token's role lacks the scope. Send the user to /roles (add the scope) and, if the role is shared, /service-accounts (check the binding).
+- `403 acting_user_denied`: the binding is restricted to other end users. /service-accounts, Edit Bindings.
+- `403 limit_exceeded` or `hosted_compute_not_entitled`: /plan-limits.
+- `401 invalid_token` after it worked before: the token expired or was revoked. /service-accounts, Credentials, Generate API Token.
+- Agent cannot run because no model key is configured: /settings, add the key.
+- An MCP connection needs OAuth: call `POST /connections/{id}/authorize`, give the user the returned `authorize_url` to open; or /mcp-servers, Authorize OAuth.
