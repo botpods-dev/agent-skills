@@ -9,20 +9,26 @@ BotPods runs AI agents in sandboxes and exposes everything through one REST API.
 
 ## MCP tools or curl
 
-Prefer the `botpods` MCP tools when they are connected (tool names start with `botpods_`); fall back to the REST API with curl otherwise. The hosted server is `https://platform.botpods.app/mcp` and uses the same token. Examples below use curl; the tools map to the same operations.
+Prefer the `botpods` MCP tools when they are connected (tool names start with `botpods_`); fall back to the REST API with curl otherwise. The hosted server is `https://platform.botpods.app/mcp`. It signs the user in with OAuth in the browser (no header, no token to handle); a service-account token in `Authorization: Bearer` also works, for CI and headless runs. Examples below use curl; the tools map to the same operations.
 
-Tools (the list you see is filtered by the token's scopes): `botpods_list_agents`, `botpods_get_agent`, `botpods_create_agent`, `botpods_update_agent`, `botpods_publish_agent`, `botpods_list_models`, `botpods_list_environments`, `botpods_create_session`, `botpods_send_message`, `botpods_get_session_history`, `botpods_get_session_events` (polls with `wait_seconds` 0-10 instead of SSE), `botpods_get_run`, `botpods_approve_run`, `botpods_reject_run`, `botpods_answer_run`, `botpods_cancel_run`, `botpods_list_connections`, `botpods_create_connection`, `botpods_discover_connection_tools`, `botpods_approve_connection_tools`, `botpods_list_schedules`, `botpods_create_schedule`, `botpods_get_usage`. For anything else use `botpods_api_search` to find an operation and `botpods_api_call` to call any `/v1/...` operation. `botpods_console_guide` says where and how to do something in the console; use it proactively when a task needs the console.
+Tools (the list you see is filtered by the scopes granted to the connection): `botpods_list_agents`, `botpods_get_agent`, `botpods_create_agent`, `botpods_update_agent`, `botpods_publish_agent`, `botpods_list_models`, `botpods_list_environments`, `botpods_create_session`, `botpods_send_message`, `botpods_get_session_history`, `botpods_get_session_events` (polls with `wait_seconds` 0-10 instead of SSE), `botpods_get_run`, `botpods_approve_run`, `botpods_reject_run`, `botpods_answer_run`, `botpods_cancel_run`, `botpods_list_connections`, `botpods_create_connection`, `botpods_discover_connection_tools`, `botpods_approve_connection_tools`, `botpods_list_schedules`, `botpods_create_schedule`, `botpods_get_usage`. For anything else use `botpods_api_search` to find an operation and `botpods_api_call` to call any `/v1/...` operation. `botpods_console_guide` says where and how to do something in the console; use it proactively when a task needs the console.
 
 Not available over MCP: token exchange, WebSocket and SSE streams, binary uploads and downloads, the pool connector protocol, and governance (members, roles, service accounts, tenant settings). When a tool error includes a `console` object (`url`, `steps`, `docs_url`), relay it to the user as is, then offer to continue. The same safety rules apply to tools as to curl.
 
 ## Setup
+
+**Preferred: the MCP server with OAuth.** If the `botpods_*` tools are not connected, tell the user to add `https://platform.botpods.app/mcp` with no header (Claude Code: `claude mcp add --transport http botpods https://platform.botpods.app/mcp`, then `/mcp` and authenticate) and sign in in the browser, choosing a tenant and an access level. The agent then acts as that user, with their role narrowed to what was granted. Governance can never be granted. The user can revoke it in the console under Connect your agent, Connected apps.
+
+**When a tool call is denied because the scope was not granted to this connection**, tell the user to reconnect with a wider access level: in Claude Code `/mcp` and re-authenticate (or remove and re-add the server), or revoke the connection in the console (Connect your agent, Connected apps) and sign in again. **When the user's role lacks the permission**, ask a tenant admin to change it.
+
+**REST fallback (and CI/headless):** OAuth tokens work only on `/mcp`, not on the REST API, so REST uses a service-account token as below.
 
 - Base URL: `$BOTPODS_API_URL`, default `https://platform.botpods.app/v1`.
 - Credential: a service-account token in `$BOTPODS_API_TOKEN` (format `bp_tok_<kid>.<secret>`), sent as `Authorization: Bearer $BOTPODS_API_TOKEN`.
 - **Never ask the user to paste the token into the chat, and never print, log or write it to a file.** Reference it only as `$BOTPODS_API_TOKEN`. If it is unset, tell the user to create one (see below) and export it in their shell.
 - Check access: `curl -sS "${BOTPODS_API_URL:-https://platform.botpods.app/v1}/agents?limit=1" -H "Authorization: Bearer $BOTPODS_API_TOKEN"`. A helper that does this safely is in `scripts/botpods-curl.sh`.
 
-### How the user creates a token
+### How the user creates a token (REST, CI and headless)
 
 A human does this once in the console (an API cannot create service accounts, by design):
 
