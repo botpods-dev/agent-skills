@@ -7,6 +7,14 @@ description: Core concepts, authentication, errors, pagination and resource IDs 
 
 BotPods runs AI agents in sandboxes and exposes everything through one REST API. This skill is the starting point: read it first, then use the specialised skills (`botpods-agents`, `botpods-sessions`, `botpods-connections`, `botpods-automation`, `botpods-sandbox-pools`).
 
+## MCP tools or curl
+
+Prefer the `botpods` MCP tools when they are connected (tool names start with `botpods_`); fall back to the REST API with curl otherwise. The hosted server is `https://platform.botpods.app/mcp` and uses the same token. Examples below use curl; the tools map to the same operations.
+
+Tools (the list you see is filtered by the token's scopes): `botpods_list_agents`, `botpods_get_agent`, `botpods_create_agent`, `botpods_update_agent`, `botpods_publish_agent`, `botpods_list_models`, `botpods_list_environments`, `botpods_create_session`, `botpods_send_message`, `botpods_get_session_history`, `botpods_get_session_events` (polls with `wait_seconds` 0-10 instead of SSE), `botpods_get_run`, `botpods_approve_run`, `botpods_reject_run`, `botpods_answer_run`, `botpods_cancel_run`, `botpods_list_connections`, `botpods_create_connection`, `botpods_discover_connection_tools`, `botpods_approve_connection_tools`, `botpods_list_schedules`, `botpods_create_schedule`, `botpods_get_usage`. For anything else use `botpods_api_search` to find an operation and `botpods_api_call` to call any `/v1/...` operation. `botpods_console_guide` says where and how to do something in the console; use it proactively when a task needs the console.
+
+Not available over MCP: token exchange, WebSocket and SSE streams, binary uploads and downloads, the pool connector protocol, and governance (members, roles, service accounts, tenant settings). When a tool error includes a `console` object (`url`, `steps`, `docs_url`), relay it to the user as is, then offer to continue. The same safety rules apply to tools as to curl.
+
 ## Setup
 
 - Base URL: `$BOTPODS_API_URL`, default `https://platform.botpods.app/v1`.

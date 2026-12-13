@@ -76,6 +76,59 @@ See the [`skills` CLI](https://github.com/vercel-labs/skills) for the list of su
 
 Copy any folder under `skills/` into your agent's skills directory (for example `.claude/skills/` or `~/.claude/skills/`).
 
+## 3. Hosted MCP server
+
+BotPods also runs an MCP server at `https://platform.botpods.app/mcp` (Streamable HTTP, stateless). It uses the same service-account token as the REST API, sent as `Authorization: Bearer <token>`. `tools/list` is filtered by the token's scopes. OAuth sign-in is coming soon; for now use a token.
+
+Tools are prefixed `botpods_`: agents, models and environments, sessions and runs (including approve, reject, answer and cancel), MCP connections, schedules, usage, plus `botpods_api_search` and `botpods_api_call` for any other `/v1/...` operation and `botpods_console_guide` for where to do something in the console. Not available over MCP: token exchange, WebSocket and SSE streams (poll with `botpods_get_session_events`), binary uploads and downloads, the pool connector protocol, and governance (members, roles, service accounts, tenant settings). Tool errors for those include a `console` object with a link and steps.
+
+Export `BOTPODS_API_TOKEN` as in step 1, then:
+
+- **Claude Code plugin**: installing the plugin (step 2) adds the server automatically. `BOTPODS_API_TOKEN` must be set in the environment Claude Code starts from.
+- **Claude Code, manual**:
+
+  ```bash
+  claude mcp add --transport http botpods https://platform.botpods.app/mcp --header "Authorization: Bearer $BOTPODS_API_TOKEN"
+  ```
+
+- **Cursor** (`~/.cursor/mcp.json`):
+
+  ```json
+  {
+    "mcpServers": {
+      "botpods": {
+        "url": "https://platform.botpods.app/mcp",
+        "headers": { "Authorization": "Bearer ${env:BOTPODS_API_TOKEN}" }
+      }
+    }
+  }
+  ```
+
+- **VS Code** (`.vscode/mcp.json`; VS Code prompts for the token once and stores it):
+
+  ```json
+  {
+    "inputs": [
+      { "type": "promptString", "id": "botpods-token", "description": "BotPods API token", "password": true }
+    ],
+    "servers": {
+      "botpods": {
+        "type": "http",
+        "url": "https://platform.botpods.app/mcp",
+        "headers": { "Authorization": "Bearer ${input:botpods-token}" }
+      }
+    }
+  }
+  ```
+
+- **Codex** (`~/.codex/config.toml`):
+
+  ```toml
+  [mcp_servers.botpods]
+  url = "https://platform.botpods.app/mcp"
+  bearer_token_env_var = "BOTPODS_API_TOKEN"
+  ```
+
 ## What the agent will and will not do
 
 - It reads the token only from `BOTPODS_API_TOKEN`; it never asks you to paste it.
@@ -92,7 +145,7 @@ Copy any folder under `skills/` into your agent's skills directory (for example 
 - The Claude Code plugin lives in `plugins/botpods/`. Its `skills` entry is a symlink to the shared `skills/` directory, so there is a single copy of each skill. Claude Code copies the linked files into its plugin cache on install. Do not replace the link with a copy.
 - The marketplace is named `botpods` (the name `agent-skills` is reserved by Claude Code). Bump `version` in `plugins/botpods/.claude-plugin/plugin.json` when you release changes users should receive.
 - Run `node scripts/validate.mjs` before committing (frontmatter, manifests, relative links, token-like strings; set `VALIDATE_EXTRA_DENYLIST` to a local file of extra terms to block). CI also runs a link check and a secret scan.
-- `plugins/botpods/.mcp.json` is intentionally absent until the hosted MCP server is available.
+- `plugins/botpods/.mcp.json` configures the hosted MCP server for the plugin. Keep the tool list in the README and in `skills/botpods-platform/SKILL.md` in line with the server.
 
 ## License
 
