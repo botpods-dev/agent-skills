@@ -23,6 +23,9 @@ Documentation: [docs.botpods.app](https://docs.botpods.app/). API base URL: `htt
 /plugin marketplace add botpods-dev/agent-skills
 /plugin install botpods@botpods
 
+# Gemini CLI: extension with all skills and the hosted MCP server
+gemini extensions install https://github.com/botpods-dev/agent-skills
+
 # Any agent (Claude Code, Codex, Cursor, GitHub Copilot and others): skills only
 npx skills add botpods-dev/agent-skills
 ```
@@ -91,6 +94,14 @@ See the [`skills` CLI](https://github.com/vercel-labs/skills) for the list of su
 /plugin install botpods@botpods
 ```
 
+### Gemini CLI extension
+
+```bash
+gemini extensions install https://github.com/botpods-dev/agent-skills
+```
+
+The extension bundles the skills, the hosted MCP server and a short `GEMINI.md` context file. Update it with `gemini extensions update botpods`.
+
 ### Manual
 
 Copy any folder under `skills/` into your agent's skills directory (for example `.claude/skills/` or `~/.claude/skills/`).
@@ -143,6 +154,16 @@ Add the URL with no header. When the client connects, it opens your browser: sig
 
   ```bash
   codex mcp login botpods
+  ```
+
+- **Gemini CLI**: installing the extension (step 2) adds the server. Gemini CLI opens the browser to sign in the first time it connects; run `/mcp auth botpods` to sign in again. To add only the server, put this in `~/.gemini/settings.json`:
+
+  ```json
+  {
+    "mcpServers": {
+      "botpods": { "httpUrl": "https://platform.botpods.app/mcp" }
+    }
+  }
   ```
 
 - **claude.ai**: Settings, Connectors, Add custom connector, with the URL `https://platform.botpods.app/mcp`.
@@ -217,6 +238,7 @@ The REST API (`https://platform.botpods.app/v1`) also takes the token: `Authoriz
 - The marketplace is named `botpods` (the name `agent-skills` is reserved by Claude Code). Bump `version` in `.claude-plugin/plugin.json` when you release changes users should receive.
 - Run `node scripts/validate.mjs` before committing (frontmatter, manifests, relative links, token-like strings; set `VALIDATE_EXTRA_DENYLIST` to a local file of extra terms to block). CI also runs a link check and a secret scan.
 - `.mcp.json` configures the hosted MCP server for the plugin. Keep the tool list in the README and in `skills/botpods-platform/SKILL.md` in line with the server.
+- `gemini-extension.json` makes the repository root a Gemini CLI extension: it picks up `skills/` and `GEMINI.md` from the root and adds the hosted MCP server. Keep its `version` in line with `.claude-plugin/plugin.json`. The repository's `gemini-cli-extension` topic lists it in the Gemini CLI extension gallery.
 - `server.json` describes the hosted MCP server for the [MCP Registry](https://registry.modelcontextprotocol.io). Publish it with `mcp-publisher publish` after a change to the URL, title or description, and raise its `version`.
 
 ## License
