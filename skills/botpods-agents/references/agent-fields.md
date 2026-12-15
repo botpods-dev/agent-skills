@@ -1,6 +1,6 @@
 # Agent field reference
 
-Source: the public API reference, https://bot-pods.mintlify.site/api-reference/agents/create-agent.
+Source: the public API reference, https://docs.botpods.app/api-reference/agents/create-agent.
 
 ## `model_params`
 
@@ -45,4 +45,4 @@ With `tool_loading: "lazy"` only `preload: true` grants are offered up front; th
 
 ## Archive effects
 
-Permanent. Schedules and triggers of the agent become `enabled: false`; its environment reference is released; existing sessions refuse new messages with `409 agent_archived`; the archived agent can still be edited but never runs. https://bot-pods.mintlify.site/guides/agents#what-archiving-does
+Permanent. Schedules and triggers of the agent become `enabled: false`; its environment reference is released; existing sessions refuse new messages with `409 agent_archived`; the archived agent can still be edited but never runs. https://docs.botpods.app/guides/agents#what-archiving-does

@@ -1,6 +1,6 @@
 # Connection reference
 
-Source: https://bot-pods.mintlify.site/guides/mcp-connections
+Source: https://docs.botpods.app/guides/mcp-connections
 
 ## Create bodies
 

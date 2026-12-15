@@ -1,7 +1,7 @@
 {
   "name": "botpods",
   "displayName": "BotPods",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Skills that teach coding agents to work with the BotPods platform API: concepts, auth, agents, sessions, MCP connections, automation and sandbox pools.",
   "author": {
     "name": "BotPods",

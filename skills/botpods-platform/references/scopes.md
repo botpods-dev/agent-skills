@@ -31,4 +31,4 @@ Not in any preset (ask for them explicitly only when needed): `users:write`, `sa
 
 A binding can limit its scopes to chosen agents and/or end users. These scopes honor restrictions: `agents:*`, `sessions:*`, `runs:write`, `schedules:*`, `triggers:*`, `secrets:*`, `connections:*`. A `403 forbidden_resource` or `agent_access_denied` means the scope is granted but the target is outside the binding.
 
-Guide: https://bot-pods.mintlify.site/guides/roles-and-scopes
+Guide: https://docs.botpods.app/guides/roles-and-scopes

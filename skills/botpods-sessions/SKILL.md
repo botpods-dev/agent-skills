@@ -106,6 +106,6 @@ curl -sS -X POST "$BOTPODS_API_URL/runs/$RUN_ID/cancel" "${AUTH[@]}"
 
 ## Related
 
-- https://bot-pods.mintlify.site/guides/sessions-and-runs
-- https://bot-pods.mintlify.site/guides/streaming
+- https://docs.botpods.app/guides/sessions-and-runs
+- https://docs.botpods.app/guides/streaming
 - Outbound webhooks (`botpods-automation`) notify you when a run finishes or needs approval, so you need not hold a stream open.

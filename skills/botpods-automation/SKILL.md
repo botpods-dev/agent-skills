@@ -103,5 +103,5 @@ curl -sS "$BOTPODS_API_URL/webhooks/$WEBHOOK_ID/deliveries?limit=20" "${AUTH[@]}
 
 ## Related
 
-- https://bot-pods.mintlify.site/guides/automations
-- https://bot-pods.mintlify.site/guides/webhooks
+- https://docs.botpods.app/guides/automations
+- https://docs.botpods.app/guides/webhooks

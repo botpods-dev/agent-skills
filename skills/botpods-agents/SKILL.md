@@ -37,11 +37,11 @@ There is no delete for agents; archive instead.
 | `environment_id` | `env_...`. If omitted, sessions use the tenant default environment; with neither, creating a session fails `409 environment_required`. |
 | `tags` | Free-form, used for filtering and usage attribution. |
 
-Unsupported or removed fields give `400 unknown_field` with `error.field`. Full schema: https://bot-pods.mintlify.site/api-reference/agents/create-agent. More detail in `references/agent-fields.md`.
+Unsupported or removed fields give `400 unknown_field` with `error.field`. Full schema: https://docs.botpods.app/api-reference/agents/create-agent. More detail in `references/agent-fields.md`.
 
 ## Models
 
-`GET /models` lists what the tenant may use, with `pricing.input_usd_per_mtok` and `output_usd_per_mtok`; the entry with `"default": true` is the tenant default. `GET /models/catalog` lists the full catalog; `GET /models/endpoints?model=vendor/model` shows providers. Choose the cheapest model that fits the task and tell the user your choice. Guide: https://bot-pods.mintlify.site/guides/models-and-settings
+`GET /models` lists what the tenant may use, with `pricing.input_usd_per_mtok` and `output_usd_per_mtok`; the entry with `"default": true` is the tenant default. `GET /models/catalog` lists the full catalog; `GET /models/endpoints?model=vendor/model` shows providers. Choose the cheapest model that fits the task and tell the user your choice. Guide: https://docs.botpods.app/guides/models-and-settings
 
 Agents cannot run until the tenant has a model-provider key; that is set by an administrator in the console (`/settings`, see `botpods-platform/references/console.md`).
 
@@ -54,7 +54,7 @@ An environment is a sandbox preset: workspace size, optional browser, persistenc
 - Tenant default: `PUT /settings/default-environment` with `{"environment_id": "env_..."}` (or `null`). This affects every agent without its own environment: confirm first.
 - Sizes on the hosted pool: `lite`, `basic` (default), `standard-1` to `standard-4`. See `references/environments.md`.
 
-Guide: https://bot-pods.mintlify.site/guides/environments
+Guide: https://docs.botpods.app/guides/environments
 
 ## Safety
 
@@ -109,6 +109,6 @@ Use `model` ids from your own `GET /models`; the one above is illustrative. To t
 
 ## Related
 
-- https://bot-pods.mintlify.site/guides/agents
-- https://bot-pods.mintlify.site/guides/environments
-- https://bot-pods.mintlify.site/guides/models-and-settings
+- https://docs.botpods.app/guides/agents
+- https://docs.botpods.app/guides/environments
+- https://docs.botpods.app/guides/models-and-settings
