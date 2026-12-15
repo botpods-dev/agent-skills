@@ -107,5 +107,5 @@ Send the agent's complete `mcp_tools` list (read the agent first, add your grant
 
 ## Related
 
-- https://bot-pods.mintlify.site/guides/mcp-connections
-- https://bot-pods.mintlify.site/guides/secrets
+- https://docs.botpods.app/guides/mcp-connections
+- https://docs.botpods.app/guides/secrets

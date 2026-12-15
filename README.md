@@ -11,7 +11,7 @@ Skills that teach coding agents (Claude Code, Codex, Cursor and others) to work 
 | [`botpods-automation`](skills/botpods-automation/SKILL.md) | Schedules, webhook triggers and outbound webhooks |
 | [`botpods-sandbox-pools`](skills/botpods-sandbox-pools/SKILL.md) | Managing remote sandbox pools |
 
-Documentation: https://bot-pods.mintlify.site. API base URL: `https://platform.botpods.app/v1`.
+Documentation: [docs.botpods.app](https://docs.botpods.app/). API base URL: `https://platform.botpods.app/v1`.
 
 ## Quick install
 
@@ -55,7 +55,7 @@ curl -sS "${BOTPODS_API_URL:-https://platform.botpods.app/v1}/agents?limit=1" \
   -H "Authorization: Bearer $BOTPODS_API_TOKEN"
 ```
 
-Step-by-step guide: https://bot-pods.mintlify.site/guides/agents/connect-your-agent
+Step-by-step guide: https://docs.botpods.app/guides/agents/connect-your-agent
 
 ### Scope presets
 
@@ -209,7 +209,7 @@ The REST API (`https://platform.botpods.app/v1`) also takes the token: `Authoriz
 ## Maintaining this repository
 
 - Each skill is `skills/<name>/SKILL.md` with YAML frontmatter (`name` equal to the directory, and a short `description`). Put long material in `references/` and helpers in `scripts/`.
-- Content follows the public API: https://bot-pods.mintlify.site/api-reference/introduction. Link to the docs rather than copying large sections. Never document undocumented or internal behavior.
+- Content follows the public API: https://docs.botpods.app/api-reference/introduction. Link to the docs rather than copying large sections. Never document undocumented or internal behavior.
 - Use only placeholder IDs and values in examples (`agt-...`, `tusr_000...`, `bp_tok_...`).
 - The scope presets appear in the README, in `skills/botpods-platform/SKILL.md` and in `references/scopes.md`. Keep all three identical to the presets on the console's "Connect your agent" page and in the docs.
 - The console hand-off table (`skills/botpods-platform/references/console.md`) is mirrored by the platform's MCP console guide. Update both together when a console page, label or path changes.

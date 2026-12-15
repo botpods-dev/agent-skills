@@ -1,6 +1,6 @@
 # Session events
 
-Source: https://bot-pods.mintlify.site/guides/streaming
+Source: https://docs.botpods.app/guides/streaming
 
 Event shape:
 

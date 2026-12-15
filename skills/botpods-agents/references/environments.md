@@ -1,6 +1,6 @@
 # Environment reference
 
-Source: https://bot-pods.mintlify.site/guides/environments
+Source: https://docs.botpods.app/guides/environments
 
 Which environment a session uses, in order: the session's `environment_id`, the agent's `environment_id`, the tenant default. None: `409 environment_required`.
 

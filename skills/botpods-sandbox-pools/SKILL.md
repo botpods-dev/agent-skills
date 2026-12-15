@@ -7,7 +7,7 @@ description: List, create, edit, re-enroll and revoke BotPods remote sandbox poo
 
 Read `botpods-platform` first (auth, IDs, errors, console hand-off). Base URL: `$BOTPODS_API_URL` (default `https://platform.botpods.app/v1`).
 
-By default sandboxes run on the built-in `hosted` pool. A **remote pool** runs them on the customer's machines: the customer runs a connector there, which connects out to the platform. This skill covers **pool management through the API only**; installing and running the connector is customer-side and is documented at https://bot-pods.mintlify.site/guides/sandbox-pools.
+By default sandboxes run on the built-in `hosted` pool. A **remote pool** runs them on the customer's machines: the customer runs a connector there, which connects out to the platform. This skill covers **pool management through the API only**; installing and running the connector is customer-side and is documented at https://docs.botpods.app/guides/sandbox-pools.
 
 Scopes: `sandbox_pools:read` and `sandbox_pools:write` (not part of the Build or Operate presets: ask the user to add them to the role if needed). Environments use `environments:write`.
 
@@ -71,5 +71,5 @@ curl -sS -X DELETE "$BOTPODS_API_URL/sandbox-pools/$POOL_ID" "${AUTH[@]}"
 
 ## Related
 
-- https://bot-pods.mintlify.site/guides/sandbox-pools
-- https://bot-pods.mintlify.site/guides/environments
+- https://docs.botpods.app/guides/sandbox-pools
+- https://docs.botpods.app/guides/environments

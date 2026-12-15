@@ -36,7 +36,7 @@ A human does this once in the console (an API cannot create service accounts, by
 2. Service accounts: create one and attach the role.
 3. Credentials tab: generate an API token with an expiry.
 
-Deep links and steps: `references/console.md`. Guide: https://bot-pods.mintlify.site/guides/agents/connect-your-agent
+Deep links and steps: `references/console.md`. Guide: https://docs.botpods.app/guides/agents/connect-your-agent
 
 ## Concepts
 
@@ -50,7 +50,7 @@ Deep links and steps: `references/console.md`. Guide: https://bot-pods.mintlify.
 | End user (`tusr_*`) | The identity an agent runs for. Agents, sessions, connections, secrets, schedules and triggers belong to one. |
 | Service account | Your non-human API identity, with role bindings (scopes) and a rate limit. |
 
-More: https://bot-pods.mintlify.site/guides/concepts
+More: https://docs.botpods.app/guides/concepts
 
 ## Resource ID formats
 
@@ -97,7 +97,7 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 | `429` | Rate limited. | Sleep for `Retry-After`, retry. |
 | `5xx` | Upstream or server failure. | Retry later with backoff. |
 
-Full list: https://bot-pods.mintlify.site/guides/errors
+Full list: https://docs.botpods.app/guides/errors
 
 ## Scope presets
 
@@ -168,5 +168,5 @@ curl -sS "$BOTPODS_API_URL/audit-logs?limit=5" \
 
 - `references/scopes.md`: every scope and what it allows.
 - `references/console.md`: console hand-off table.
-- API reference: https://bot-pods.mintlify.site/api-reference/introduction.
-- Authentication guide: https://bot-pods.mintlify.site/guides/authentication
+- API reference: https://docs.botpods.app/api-reference/introduction.
+- Authentication guide: https://docs.botpods.app/guides/authentication
