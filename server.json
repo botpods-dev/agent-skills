@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.botpods/platform",
+  "title": "BotPods",
+  "description": "Build, run and automate AI agents on the BotPods platform: agents, sessions, MCP connections.",
+  "version": "1.0.0",
+  "websiteUrl": "https://bot-pods.mintlify.site/guides/agents/connect-your-agent",
+  "repository": { "url": "https://github.com/botpods-dev/agent-skills", "source": "github" },
+  "remotes": [{ "type": "streamable-http", "url": "https://platform.botpods.app/mcp" }]
+}

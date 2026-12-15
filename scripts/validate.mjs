@@ -17,7 +17,7 @@ function walk(dir, out = []) {
     if (name === ".git" || name === "node_modules") continue;
     const p = join(dir, name);
     const l = lstatSync(p);
-    if (l.isSymbolicLink()) continue; // do not follow links (plugins/botpods/skills points at skills/)
+    if (l.isSymbolicLink()) continue; // do not follow links
     if (l.isDirectory()) walk(p, out);
     else out.push(p);
   }
@@ -66,7 +66,7 @@ function readJson(p) {
   }
 }
 const mpPath = join(root, ".claude-plugin", "marketplace.json");
-const plPath = join(root, "plugins", "botpods", ".claude-plugin", "plugin.json");
+const plPath = join(root, ".claude-plugin", "plugin.json");
 const mp = readJson(mpPath);
 const pl = readJson(plPath);
 if (mp) {
@@ -85,10 +85,14 @@ if (pl) {
   if (mp && !(mp.plugins ?? []).some((p) => p.name === pl.name))
     fail(`${rel(plPath)}: name "${pl.name}" has no matching marketplace entry`);
 }
-// The plugin reaches the shared skills through a symlink; make sure it resolves.
-const link = join(root, "plugins", "botpods", "skills");
-if (!existsSync(join(link, "botpods-platform", "SKILL.md")))
-  fail("plugins/botpods/skills must be a symlink to ../../skills");
+// The repository root is the plugin: it must hold the skills and the MCP config as real files,
+// because a plugin installed from a directory listing does not follow links out of its folder.
+if (mp && !(mp.plugins ?? []).some((p) => p.name === pl?.name && p.source === "./"))
+  fail(`${rel(mpPath)}: the "${pl?.name}" plugin must use source "./" (the repository root)`);
+for (const f of [".mcp.json", ".claude-plugin/icon.png", "skills/botpods-platform/SKILL.md"])
+  if (!existsSync(join(root, f))) fail(`${f} is missing`);
+for (const k of ["version", "license", "homepage", "privacyPolicyUrl", "icon"])
+  if (pl && !pl[k]) fail(`${rel(plPath)}: missing "${k}"`);
 
 // --- files: links and denylist ---
 const files = walk(root).filter((f) => !/\.(png|jpg|gif)$/.test(f));
