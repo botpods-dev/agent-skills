@@ -13,6 +13,22 @@ Skills that teach coding agents (Claude Code, Codex, Cursor and others) to work 
 
 Documentation: https://bot-pods.mintlify.site. API base URL: `https://platform.botpods.app/v1`.
 
+## Quick install
+
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=botpods&config=eyJ1cmwiOiJodHRwczovL3BsYXRmb3JtLmJvdHBvZHMuYXBwL21jcCJ9)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_BotPods_MCP-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=botpods&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fplatform.botpods.app%2Fmcp%22%7D)
+
+```text
+# Claude Code: plugin with all skills and the hosted MCP server
+/plugin marketplace add botpods-dev/agent-skills
+/plugin install botpods@botpods
+
+# Any agent (Claude Code, Codex, Cursor, GitHub Copilot and others): skills only
+npx skills add botpods-dev/agent-skills
+```
+
+The buttons add the hosted MCP server; your editor then opens a browser to sign in. Details and the token-based setup for CI are below.
+
 ## 1. Give your agent access
 
 There are two ways. Use OAuth sign-in with the hosted MCP server (section 3) when you work interactively: no token to create or store. Use a service-account token for CI and headless runs, and for the REST API.
@@ -197,10 +213,11 @@ The REST API (`https://platform.botpods.app/v1`) also takes the token: `Authoriz
 - Use only placeholder IDs and values in examples (`agt-...`, `tusr_000...`, `bp_tok_...`).
 - The scope presets appear in the README, in `skills/botpods-platform/SKILL.md` and in `references/scopes.md`. Keep all three identical to the presets on the console's "Connect your agent" page and in the docs.
 - The console hand-off table (`skills/botpods-platform/references/console.md`) is mirrored by the platform's MCP console guide. Update both together when a console page, label or path changes.
-- The Claude Code plugin lives in `plugins/botpods/`. Its `skills` entry is a symlink to the shared `skills/` directory, so there is a single copy of each skill. Claude Code copies the linked files into its plugin cache on install. Do not replace the link with a copy.
-- The marketplace is named `botpods` (the name `agent-skills` is reserved by Claude Code). Bump `version` in `plugins/botpods/.claude-plugin/plugin.json` when you release changes users should receive.
+- The repository root is the Claude Code plugin: `.claude-plugin/plugin.json`, `.mcp.json` and `skills/` sit at the top, and the marketplace entry uses `"source": "./"`. Keep it that way: a plugin installed from a directory listing does not follow symlinks out of its folder, so the skills must be real files inside the plugin. Run `claude plugin validate . --strict` before a release.
+- The marketplace is named `botpods` (the name `agent-skills` is reserved by Claude Code). Bump `version` in `.claude-plugin/plugin.json` when you release changes users should receive.
 - Run `node scripts/validate.mjs` before committing (frontmatter, manifests, relative links, token-like strings; set `VALIDATE_EXTRA_DENYLIST` to a local file of extra terms to block). CI also runs a link check and a secret scan.
-- `plugins/botpods/.mcp.json` configures the hosted MCP server for the plugin. Keep the tool list in the README and in `skills/botpods-platform/SKILL.md` in line with the server.
+- `.mcp.json` configures the hosted MCP server for the plugin. Keep the tool list in the README and in `skills/botpods-platform/SKILL.md` in line with the server.
+- `server.json` describes the hosted MCP server for the [MCP Registry](https://registry.modelcontextprotocol.io). Publish it with `mcp-publisher publish` after a change to the URL, title or description, and raise its `version`.
 
 ## License
 

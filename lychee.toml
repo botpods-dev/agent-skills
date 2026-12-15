@@ -9,6 +9,7 @@ exclude = [
   '^https://api\.example\.com',
   # The console redirects signed-out visitors to its sign-in page
   '^https://platform\.botpods\.app/.+',
-  # Added to the docs together with this repository; remove once published
-  '^https://bot-pods\.mintlify\.site/guides/agents/connect-your-agent',
+  # One-click install buttons redirect to editor URL schemes (cursor://, vscode:)
+  '^https://vscode\.dev/redirect/mcp/install',
+  '^https://cursor\.com/install-mcp',
 ]
