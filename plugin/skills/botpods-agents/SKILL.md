@@ -41,7 +41,7 @@ Unsupported or removed fields give `400 unknown_field` with `error.field`. Full 
 
 ## Models
 
-`botpods_list_models` (`GET /v1/models`) lists what the tenant may use, with `pricing.input_usd_per_mtok` and `output_usd_per_mtok`; the entry with `"default": true` is the tenant default. `botpods_list_model_catalog` searches the full model catalog. Per-model provider and endpoint lookup has no tool: use the console. Choose the cheapest model that fits the task and tell the user your choice. Guide: https://docs.botpods.app/guides/models-and-settings
+`botpods_list_models` (`GET /v1/models`) lists what the tenant may use, with `pricing.input_usd_per_mtok` and `output_usd_per_mtok`; the entry with `"default": true` is the tenant default. `botpods_list_model_catalog` lists the full model catalog, and `botpods_list_model_endpoints` (`model`) lists the providers that serve one of its models. Choose the cheapest model that fits the task and tell the user your choice. Guide: https://docs.botpods.app/guides/models-and-settings
 
 Agents cannot run until the tenant has a model-provider key; that is set by an administrator in the console (`/settings`, see `botpods-platform/references/console.md`).
 
