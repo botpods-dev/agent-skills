@@ -1,0 +1,8 @@
+# Secret scan configuration (gitleaks). Keeps the default rules and allows only the
+# documentation placeholders (YOUR_API_KEY and the like) used in examples.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documentation placeholders"
+regexes = ['''^YOUR_[A-Z_]+$''']
