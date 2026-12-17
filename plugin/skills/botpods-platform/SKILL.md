@@ -118,7 +118,7 @@ Ask the user for the smallest preset that covers the task. Over MCP the user pic
 
 | Preset | Scopes |
 | --- | --- |
-| Read-only | Every `*:read` scope plus `usage:read`: `agents:read`, `sessions:read`, `environments:read`, `connections:read`, `secrets:read`, `schedules:read`, `triggers:read`, `users:read`, `webhooks:read`, `usage:read`, `audit:read`, `runtime_settings:read`, `user_budgets:read`, `sandbox_pools:read` |
+| Read-only | Every `*:read` scope plus `usage:read`: `agents:read`, `sessions:read`, `environments:read`, `connections:read`, `secrets:read`, `schedules:read`, `triggers:read`, `users:read`, `webhooks:read`, `usage:read`, `audit:read`, the tenant runtime defaults read scope, `user_budgets:read`, `sandbox_pools:read` |
 | Build | Read-only plus `agents:write`, `environments:write`, `connections:write`, `secrets:write` |
 | Operate | Build plus `sessions:write`, `runs:write`, `schedules:write`, `triggers:write`, `webhooks:write` |
 
