@@ -60,7 +60,6 @@ Conflicts: `409 run_not_waiting` (the run moved on), `call_id_mismatch` (use the
 - `botpods_get_session` returns one session; `view: "status"` skips the messages.
 - `botpods_list_session_files` with `path: "/"` lists workspace files.
 - `botpods_list_session_security_events` (`session_id`) lists blocked outbound requests, secret use and approval events.
-- `botpods_generate_session_image` (`session_id`, `model`, `prompt`) generates an image with the named image model and stores it as a session attachment. It is billed like a run: confirm first.
 
 ## Examples
 
