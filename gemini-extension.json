@@ -1,6 +1,6 @@
 {
   "name": "botpods",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Build, run and automate AI agents on the BotPods platform: hosted MCP server plus skills for agents, sessions, MCP connections, schedules and sandbox pools.",
   "mcpServers": {
     "botpods": {

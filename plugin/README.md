@@ -18,9 +18,9 @@ Build, run and automate AI agents on the [BotPods](https://platform.botpods.app)
 
 ## Sign in
 
-The first time Claude uses BotPods, Claude Code asks you to connect the `botpods` server: authenticate, and your browser opens the BotPods console: sign in, pick a tenant and the access to grant (Read-only, Build or Operate), and approve. Claude then acts as you, with your role narrowed to what you granted. Governance (members, roles, service accounts, tenant configuration) can never be granted.
+The first time Claude uses BotPods, your browser opens the BotPods console: sign in, pick a tenant and the access to grant (Read-only, Build or Operate), and approve. Claude then acts as you, with your role narrowed to what you granted. Governance (members, roles, service accounts, tenant configuration) can never be granted.
 
-To change the access level, reconnect the `botpods` server from Claude Code's MCP server list and authenticate again. To revoke access, open the console, go to Connect your agent, then Connected apps.
+To change the access level or revoke access, open the console, go to Connect your agent, then Connected apps; after a revoke, BotPods asks you to sign in again the next time Claude uses it.
 
 ## What Claude will and will not do
 
