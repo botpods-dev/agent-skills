@@ -1,18 +1,16 @@
 # Connection reference
 
-Source: the MCP connections guide in the BotPods docs.
+## Creating a connection
 
-## Create bodies
-
-Remote: `botpods_create_connection` with `name` "Issue tracker", `transport` "remote_http", `url` "MCP_SERVER_URL" (an HTTPS address), `auth_type` "static_headers" and `static_headers` `{"X-Api-Key": "TRACKER_KEY"}`.
+Remote: `botpods_create_connection` with `name`, `transport` remote_http, `url` (a secure web address of the MCP server), and `auth_type` static_headers with `static_headers` mapping a header name to a secret name.
 
 Local (a process in the agent's sandbox): `transport` is `local_stdio`, `auth_type` is usually `none`, and the `local` object describes the process to start and its `egress_hosts`. Its exact fields are in the `botpods_create_connection` tool schema.
 
-`name` is 1 to 80 characters. Remote URLs must be HTTPS on a public MCP host the platform allows.
+`name` is 1 to 80 characters. Remote addresses must be secure and on a public MCP host the platform allows.
 
 ## Local server secrets
 
-The variable map inside `local` maps a variable name to a secret name, for example `TRACKER_KEY` to the secret `TRACKER_KEY`. The secret must be kind `static`, its `allowed_hosts` must cover every `egress_hosts` entry, and the agent must have access. On a customer-run pool `egress_hosts` must be exact hostnames (no wildcards).
+The variable map inside `local` maps a variable name to a secret name. The secret must be kind `static`, its `allowed_hosts` must cover every `egress_hosts` entry, and the agent must have access. On a customer-run pool `egress_hosts` must be exact hostnames (no wildcards).
 
 ## Placement errors
 
@@ -30,11 +28,11 @@ Discovery for a local server starts it on the tenant's placement, lists tools an
 
 ## Secrets: console-created
 
-Secret values are entered by the user on the Secrets page of the console (see [console reference](../../botpods-platform/references/console.md)); never send one through a tool call. What you can rely on afterwards: `botpods_list_secrets` lists metadata (name, kind, category, scope, `allowed_hosts` or `allowed_origins`, sync status, revision, never the value), and connections and agents refer to a secret by name.
+Secret values are entered by the user on the Secrets page of the console (see `botpods-platform/references/console.md`); never send one through a tool call. What you can rely on afterwards: `botpods_list_secrets` lists metadata (name, kind, category, scope, `allowed_hosts` or `allowed_origins`, sync status, revision, never the value), and connections and agents refer to a secret by name.
 
-The console creates secrets with these shapes (shown for the metadata; the value fields are filled in by the user, not by you):
+The console creates two common shapes (the user fills in the values, not you):
 
-- Static secret: `name` "GITHUB_TOKEN", `kind` "static", `category` "workspace", `allowed_hosts` `["API_HOST"]`, `scope` "specific_agents", `agent_ids` `["agt-00000000-0000-4000-8000-000000000000"]`.
-- Browser login fields: `name` "ACME_LOGIN", `kind` "fields", `category` "browser", `fields` `[{"key": "username", "name": "Username", "type": "email"}, {"key": "password", "name": "Password", "type": "password"}]`, `allowed_origins` `["APP_ORIGIN"]` (exact origins with the https scheme), `scope` "all_agents".
+- A static secret: a name, kind static, category workspace, the allowed hosts, and a scope of all agents or specific agents.
+- Browser login fields: a name, kind fields, category browser, a list of field definitions (username and password), the allowed origins (exact origins with the https scheme), and a scope.
 
-Create response `201`: `secret` (metadata, never the value), `policy` (agent access) and `sync` (`syncedAgents`, `updatedAgents`, `failedAgents`). Errors: `400 invalid_request`, `400 agent_not_found` (`error.field` is `agent_ids`), `409 revision_conflict`.
+The result of creating one holds the secret metadata (never the value), the agent access policy and a sync summary. Errors: `400 invalid_request`, `400 agent_not_found` (`error.field` is `agent_ids`), `409 revision_conflict`.

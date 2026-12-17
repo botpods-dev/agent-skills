@@ -1,7 +1,5 @@
 # Environment reference
 
-Source: the Environments guide in the BotPods docs.
-
 Which environment a session uses, in order: the session's `environment_id`, the agent's `environment_id`, the tenant default. None: `409 environment_required`.
 
 ## Hosted pool sizes
@@ -21,7 +19,7 @@ Remote pools report their own sizes (`instanceTypes`); the user sees them on the
 
 | Field | Values |
 | --- | --- |
-| `sandbox_pool` | `hosted` (default) or `sbp_...` |
+| `sandbox_pool` | `hosted` (default) or an id starting with sbp_ |
 | `workspace_instance`, `browser_instance` | a size from the pool |
 | `workspace_persistence` | `native-snapshot` (hosted default), `pool-volume` (remote default), `none` |
 | `browser_persistence` | `r2-profile` (hosted default), `pool-volume`, `none` |

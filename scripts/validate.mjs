@@ -180,6 +180,30 @@ for (const f of files.filter((p) => p.startsWith(pluginRoot + "/") && p !== join
   });
 }
 
+// Regressions the directory review rejects: nothing in the plugin's Markdown may read as a
+// wire format, a header, a signature recipe, a command or a template.
+const FORMAT_RULES = [
+  [/\{"|\["|\[\{/, "JSON literal (describe arguments in words)"],
+  [/\bX-[A-Za-z]+(-[A-Za-z0-9]+)+\b/, "HTTP header format"],
+  [/sha256=/i, "signature format"],
+  [/whsec_/, "signing secret format"],
+  [/\bPOST\b/, "HTTP method word"],
+  [/\bbash\b/i, "shell word"],
+  [/<[a-z][a-z _.-]*>/, "angle-bracket placeholder"],
+];
+const CRON_LIKE = /(^|[\s`"'(])([\d*/,-]+\s+){4}[\d*/,-]+(?=$|[\s`"').,;:])/;
+const pluginMd = files.filter((p) => p.startsWith(pluginRoot + "/") && p.endsWith(".md"));
+for (const f of pluginMd) {
+  readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+    for (const [re, label] of FORMAT_RULES) if (re.test(line)) fail(`${rel(f)}:${i + 1}: ${label}`);
+    const c = line.match(CRON_LIKE);
+    if (c && c[0].includes("*")) fail(`${rel(f)}:${i + 1}: cron-like string`);
+  });
+}
+const readmeText = readFileSync(join(pluginRoot, "README.md"), "utf8");
+const readmeAddresses = readmeText.match(/https?:\/\/[^\s)>"'`]+/g) ?? [];
+if (readmeAddresses.length > 3) fail(`${PLUGIN_DIR}/README.md: ${readmeAddresses.length} web addresses (at most 3)`);
+
 // Skills carry no web addresses and nothing that reads as a command: once the plugin is live,
 // addresses outside the plugin README block updates. Links belong in plugin/README.md.
 for (const f of files.filter((p) => p.startsWith(skillsDir + "/"))) {
