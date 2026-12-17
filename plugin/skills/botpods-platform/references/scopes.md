@@ -13,7 +13,7 @@ A scope allows one kind of action. Over MCP the user picks an access level when 
 | Webhooks | `webhooks:read`, `webhooks:write` | Outbound webhook endpoints. |
 | Sandbox pools | `sandbox_pools:read`, `sandbox_pools:write` | Remote sandbox pools. |
 | Observability | `usage:read`, `audit:read` | Usage and the audit log. |
-| Tenant defaults | `runtime_settings:read`, `runtime_settings:write`, `user_budgets:read`, `user_budgets:write` | Tenant default model, prompt and run limits; per-user budgets. |
+| Tenant defaults | The tenant runtime defaults read and write scopes (listed under Tenant defaults in the console role editor), `user_budgets:read`, `user_budgets:write` | Tenant default model, prompt and run limits; per-user budgets. |
 
 Saving a browser session secret from a session needs both `secrets:write` and `sessions:write`.
 
@@ -21,11 +21,11 @@ Saving a browser session secret from a session needs both `secrets:write` and `s
 
 | Preset | Scopes |
 | --- | --- |
-| Read-only | `agents:read`, `sessions:read`, `environments:read`, `connections:read`, `secrets:read`, `schedules:read`, `triggers:read`, `users:read`, `webhooks:read`, `usage:read`, `audit:read`, `runtime_settings:read`, `user_budgets:read`, `sandbox_pools:read` |
+| Read-only | `agents:read`, `sessions:read`, `environments:read`, `connections:read`, `secrets:read`, `schedules:read`, `triggers:read`, `users:read`, `webhooks:read`, `usage:read`, `audit:read`, the tenant runtime defaults read scope, `user_budgets:read`, `sandbox_pools:read` |
 | Build | Read-only plus `agents:write`, `environments:write`, `connections:write`, `secrets:write` |
 | Operate | Build plus `sessions:write`, `runs:write`, `schedules:write`, `triggers:write`, `webhooks:write` |
 
-Not in any preset (ask for them explicitly only when needed): `users:write`, `sandbox_pools:write`, `runtime_settings:write`, `user_budgets:write`.
+Not in any preset (ask for them explicitly only when needed): `users:write`, `sandbox_pools:write`, the tenant runtime defaults write scope, `user_budgets:write`.
 
 ## Restricted bindings
 

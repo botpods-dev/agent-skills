@@ -24,7 +24,7 @@ Docs host: https://docs.botpods.app
 | The user needs to... | Where | Steps | How-to |
 | --- | --- | --- | --- |
 | Give an agent an image | REST only: `POST /v1/sessions/SESSION_ID/attachments` (needs `sessions:write`, max 10 MB, images only), then reference it in a message. Binary uploads are not available over MCP: ask the user to attach the image in the console Playground instead. | See `botpods-sessions`. | [Sessions and runs](https://docs.botpods.app/guides/sessions-and-runs) |
-| Give an agent any other file | The API has no general file upload. Ask the user to chat with the agent in the console Playground at [Playground](https://platform.botpods.app/playground), or to make the file reachable by URL and let the agent fetch it with its shell tool. | Confirm the agent has the `bash` tool and, for fetching files, the right allowed hosts. | [Sessions and runs](https://docs.botpods.app/guides/sessions-and-runs) |
+| Give an agent any other file | The API has no general file upload. Ask the user to chat with the agent in the console Playground at [Playground](https://platform.botpods.app/playground), or to make the file reachable by URL and let the agent fetch it with its workspace tools. | Confirm the agent has the workspace tools and, for fetching files, the right allowed hosts. | [Sessions and runs](https://docs.botpods.app/guides/sessions-and-runs) |
 
 ## Resource pages (when the user wants to see or edit things visually)
 

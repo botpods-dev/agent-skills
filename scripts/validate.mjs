@@ -162,7 +162,7 @@ for (const f of mdFiles) {
 const DIRECTORY_WORDS = [
   [/\b(install(s|ed|ing|ation)?|download(s|ed|ing)?)\b/i, "install or download step"],
   [/\b(npm|npx|pnpm|yarn|pip3?|pipx|uvx?|brew|apt(-get)?|docker|curl|wget|openssl|printf|bash -c)\b/i, "shell or package-manager command"],
-  [/\b(settings?|credentials?|hooks?)\b/i, "settings, credentials or hooks word"],
+  [/(\b|_)(settings?|credentials?|hooks?)(\b|_)/i, "settings, credentials or hooks word"],
   [/\b(CLAUDE|AGENTS|GEMINI)\.md\b|\.mcp\.json|settings\.json|config\.toml|(^|[\s`'"])\.env\b/, "agent or settings file name"],
   [/(^|[\s`(])--[a-z][a-z-]+/, "command-line option"],
   [/(^|[\s`(\[])\/(mcp|plugin|hooks|agents|config|install|login)\b/, "slash command"],
