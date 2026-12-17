@@ -5,13 +5,13 @@ description: Core concepts, MCP connection, errors, pagination and resource IDs 
 
 # BotPods platform (core)
 
-BotPods runs AI agents in sandboxes and exposes everything through one API. This skill is the starting point: read it first, then use the specialised skills (`botpods-agents`, `botpods-sessions`, `botpods-connections`, `botpods-automation`, `botpods-sandbox-pools`). You work through the BotPods MCP tools; the operations below are named by their REST path (for example `POST /v1/sessions`) as documentation; you call the named tools listed below.
+BotPods runs AI agents in sandboxes and exposes everything through one API. This skill is the starting point: read it first, then use the specialised skills (`botpods-agents`, `botpods-sessions`, `botpods-connections`, `botpods-automation`, `botpods-sandbox-pools`). You work through the BotPods MCP tools; you call the named tools listed below.
 
 ## Using the BotPods MCP tools
 
-The hosted MCP server is `https://platform.botpods.app/mcp`. It signs the user in with OAuth in the browser: you never handle, ask for or reference a token. The tool names start with `botpods_`.
+The hosted BotPods MCP server (the plugin connects it) signs the user in with OAuth in the browser: you never handle, ask for or reference a token. The tool names start with `botpods_`.
 
-**If the `botpods_*` tools are missing**, tell the user to connect the server. The Claude Code plugin adds it automatically; otherwise they add `https://platform.botpods.app/mcp` as a remote (HTTP) MCP server in their client and authenticate. In the browser they pick a tenant and an access level. You then act as that user, with their role narrowed to what was granted. Governance can never be granted. The user can revoke the connection in the console under Connect your agent, Connected apps.
+**If the `botpods_*` tools are missing**, tell the user to connect the server. The Claude Code plugin adds it automatically; otherwise they add the BotPods MCP server as a remote (HTTP) MCP server in their client and authenticate. The address is on the Connect your agent page of the BotPods console. In the browser they pick a tenant and an access level. You then act as that user, with their role narrowed to what was granted. Governance can never be granted. The user can revoke the connection in the console under Connect your agent, Connected apps.
 
 The tools you see are filtered by the scopes granted to the connection.
 
@@ -27,19 +27,19 @@ There is no generic API tool: every operation has a named tool, and anything wit
 - Triggers: `botpods_list_triggers`, `botpods_delete_trigger` (`trigger_id`)
 - Webhooks: `botpods_list_webhooks`, `botpods_get_webhook` (`webhook_id`), `botpods_update_webhook` (`webhook_id`), `botpods_delete_webhook` (`webhook_id`), `botpods_list_webhook_deliveries` (`webhook_id`)
 - Usage: `botpods_get_usage`, `botpods_list_usage_by_agent`, `botpods_list_usage_by_actor`, `botpods_list_billable_runs`, `botpods_list_compute_usage`, `botpods_list_egress_usage`
-- Console hand-off: `botpods_console_guide {topic?}` gives console links and steps; use it proactively when a task needs the console.
+- Console hand-off: `botpods_console_guide` (optional `topic`) gives console links, steps and docs links; use it proactively when a task needs the console.
 
 Console only (no tool exists; send the user to the console with `botpods_console_guide` and the table in `references/console.md`): anything that sets or returns a secret value (storing secret values, creating triggers, whose signing secret is shown once, creating webhooks, rotating a webhook secret, sandbox pool registration tokens), tenant runtime defaults, budgets, managed end users, sandbox pools, the default environment, local MCP pool placement, the audit log, plan limits, and saving browser sessions.
 
-Not available over MCP: token exchange, WebSocket and SSE streams, binary file transfers, the pool connector protocol, and governance (members, roles, service accounts, tenant configuration). Over MCP you act as the signed-in user; acting as an end user with `x-platform-user-id` is a REST and service-account feature only.
+Not available over MCP: token exchange, WebSocket and SSE streams, binary file transfers, the pool connector protocol, and governance (members, roles, service accounts, tenant configuration). Over MCP you act as the signed-in user; acting as an end user is a REST and service-account feature only.
 
-When a tool error includes a `console` object (`url`, `steps`, `docs_url`), relay it to the user as is, then offer to continue.
+When a tool error includes a `console` object (console link, steps and docs link), relay it to the user as is, then offer to continue.
 
 **When a tool call fails with `insufficient_scope`**, the scope was not granted to this connection. Tell the user to reconnect with a wider access level: in Claude Code reconnect the `botpods` server from the MCP server list and authenticate again (or remove and re-add the server), or revoke the connection in the console (Connect your agent, Connected apps) and sign in again. **When the user's role lacks the permission**, ask a tenant admin to change it.
 
 ## Running without MCP (CI and scripts)
 
-Only for headless runs where the OAuth sign-in is not possible. OAuth tokens work only on the MCP server, not on the REST API, so REST uses a service-account token, sent as the authentication guide describes (https://docs.botpods.app/guides/authentication). REST base URL: `https://platform.botpods.app/v1`.
+Only for headless runs where the OAuth sign-in is not possible. OAuth tokens work only on the MCP server, not on the REST API, so REST uses a service-account token, sent as the Authentication guide in the BotPods docs describes.
 
 **Never ask the user to paste a token into the chat, and never print, log or write one to a file.** The user keeps it in their CI secret store.
 
@@ -49,7 +49,7 @@ A human creates the token once in the console (an API cannot create service acco
 2. Service accounts: create one and attach the role.
 3. In the service account's drawer, generate an API token with an expiry.
 
-Deep links and steps: `references/console.md`. Guide: https://docs.botpods.app/guides/agents/connect-your-agent
+Console pages and steps: `references/console.md` (or call `botpods_console_guide`). Guide: the Connect your coding agent guide in the BotPods docs.
 
 ## Concepts
 
@@ -63,7 +63,7 @@ Deep links and steps: `references/console.md`. Guide: https://docs.botpods.app/g
 | End user (`tusr_*`) | The identity an agent runs for. Agents, sessions, connections, secrets, schedules and triggers belong to one. |
 | Service account | Your non-human API identity, with role bindings (scopes) and a rate limit. |
 
-More: https://docs.botpods.app/guides/concepts
+More: the Concepts guide in the BotPods docs.
 
 ## Resource ID formats
 
@@ -88,10 +88,10 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 ## Conventions
 
 - JSON in and out. Success responses have `"ok": true`; errors have `{"ok": false, "error": {"code", "message"}}`. Branch on `error.code`, not `message`.
-- **Pagination**: list endpoints take `limit` (1 to 200) and return `next_cursor`; send it back as `cursor` until it is `null`. Without `limit`, `GET /v1/agents` returns everything.
-- **Acting as an end user** (REST and service accounts only): send `x-platform-user-id: tusr_...` to act as that user. Without it a service account acts as the tenant's default user. Over MCP you act as the signed-in user. List endpoints return the acting user's items; add `all_users=1` to list across users.
+- **Pagination**: list endpoints take `limit` (1 to 200) and return `next_cursor`; send it back as `cursor` until it is `null`. Without `limit`, `botpods_list_agents` returns everything.
+- **Acting as an end user** (REST and service accounts only): pass the end user's `tusr_*` id with the request to act as that user. Without it a service account acts as the tenant's default user. Over MCP you act as the signed-in user. List endpoints return the acting user's items; pass `all_users: 1` to list across users.
 - Timestamps are epoch milliseconds. Request bodies use snake_case; some response objects (a session, a run) use camelCase.
-- Rate limits: `429` with a `Retry-After` header (seconds). Wait, then retry.
+- Rate limits: `429` with a retry-after value in seconds. Wait, then retry.
 - Spend: `402` means a budget is exhausted (`error.limit_usd`, `error.used_usd`).
 
 ## Errors and fixes
@@ -99,18 +99,18 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 | Status / code | Meaning | What to do |
 | --- | --- | --- |
 | `401 unauthenticated` / `invalid_token` | Over MCP: the sign-in expired or was revoked. Over REST: the token is missing, malformed, expired or revoked. | MCP: the user reconnects the server in their client and authenticates (or signs in again after revoking under Connect your agent, Connected apps). REST: check the token is sent with each request; if the token expired or was revoked, the user creates a new one (console, Service accounts). |
-| `403 insufficient_scope` | The scope this operation needs was not granted: to this MCP connection, or to the token's role. | Name the missing scope to the user. MCP: reconnect with a wider access level (reconnect the server, authenticate again). REST: add it to the role or use a wider preset. See [Operations you can't do](#operations-you-cant-do--send-the-user-to-the-console). |
+| `403 insufficient_scope` | The scope this operation needs was not granted: to this MCP connection, or to the token's role. | Name the missing scope to the user. MCP: reconnect with a wider access level (reconnect the server, authenticate again). REST: add it to the role or use a wider preset. See [Operations you can't do](#operations-you-cant-do-send-the-user-to-the-console). |
 | `403 forbidden_resource` / `agent_access_denied` | The scope is granted, but the role binding is restricted to other agents or users. | The user widens the binding's restriction in the console. |
-| `403 acting_user_denied` | The `x-platform-user-id` user does not exist, is inactive, or is outside the binding (REST only). | Drop the header, or ask the user to pick an active one the binding allows. |
+| `403 acting_user_denied` | The acting end user does not exist, is inactive, or is outside the binding (REST only). | Drop the acting end user, or ask the user to pick an active one the binding allows. |
 | `403 limit_exceeded` / `hosted_compute_not_entitled` | The plan does not include this. | Send the user to Plan & limits in the console. |
-| `404 not_found` | Wrong ID, wrong acting user, or the agent is not published. | List the resource first; check the agent status (and `x-platform-user-id` on REST). |
+| `404 not_found` | Wrong ID, wrong acting user, or the agent is not published. | List the resource first; check the agent status (and the acting end user on REST). |
 | `409 *` | State conflict, for example `agent_archived`, `environment_required`, `run_not_waiting`, `revision_conflict`. | Read the current state, then retry with fresh data. |
 | `400 invalid_request` / `unknown_field` | Bad body. `error.field` names the field. | Fix the field; do not retry unchanged. |
 | `402 *_budget_exceeded` | A spend cap is used up. | Tell the user; caps are changed in the console under Usage & budgets. |
 | `429` | Rate limited. | Wait for `Retry-After`, retry. |
 | `5xx` | Upstream or server failure. | Retry later with backoff. |
 
-Full list: https://docs.botpods.app/guides/errors
+Full list: the Errors, limits and pagination guide in the BotPods docs.
 
 ## Scope presets
 
@@ -131,31 +131,29 @@ Build can create and publish agents but cannot start sessions; Operate is needed
 - Never put secret values in prompts, files, logs, chat or tool arguments. Secrets are write-only; the user enters the value in the console (`references/console.md`, Secrets vault).
 - Create with the minimum: smallest model that works, limits (`limits.max_turns`, `daily_budget_usd`) on new agents.
 
-## Operations you can't do — send the user to the console
+## Operations you can't do: send the user to the console
 
 Some things are intentionally not available through the API: team members and invites, roles, service accounts and tokens, tenant configuration (including the model-provider key), the "Connect your agent" access flow, plan limits, tenant budget caps and the audit log UI. Other times a call is denied (`403`) or a feature is missing from the connection's scope.
 
 **Never stop at the error.** Do all of the following:
 
 1. Tell the user why it cannot be done here (for example "service accounts can only be managed in the console" or "this connection lacks `agents:write`").
-2. Give the exact place: the deep link on `https://platform.botpods.app`, a few short steps, and the docs how-to link. Take them from the table in `references/console.md`.
+2. Give the exact place: the console page name, a few short steps, and the docs how-to guide. Take them from the table in `references/console.md`, or call `botpods_console_guide`, which returns the console links, steps and docs links.
 3. Offer to continue once they are done, and say how you will verify (for example re-run `botpods_list_agents`).
 4. If a tool error or `botpods_console_guide` returns a `console` object, prefer it over the table; fall back to `references/console.md` otherwise.
 
-Example reply: "I can't create roles through the API. Open https://platform.botpods.app/roles, click Create Role, choose the Build preset scopes, then attach the role to your service account under https://platform.botpods.app/service-accounts. Tell me when done and I'll retry."
+Example reply: "I can't create roles through the API. Open the Roles page of the BotPods console, click Create Role, choose the Build preset scopes, then attach the role to your service account on the Service Accounts page. Tell me when done and I'll retry."
 
 ## Examples
 
-Each line is one tool call.
+Each bullet is one tool call.
 
-```text
-botpods_list_agents {"limit": 5}
-botpods_list_models {}
-botpods_list_agents {"limit": 50, "cursor": "NEXT_CURSOR"}
-botpods_get_usage {}
-botpods_list_secrets {}
-botpods_list_usage_by_agent {}
-```
+- List a few agents: `botpods_list_agents` with `limit` 5.
+- List models: `botpods_list_models`.
+- Next page: `botpods_list_agents` with `limit` 50 and `cursor` set to the previous `next_cursor`.
+- Usage and spend: `botpods_get_usage`.
+- Secret names: `botpods_list_secrets`.
+- Usage per agent: `botpods_list_usage_by_agent`.
 
 1. `botpods_list_agents` verifies the connection and lists agents (needs `agents:read`).
 2. `botpods_list_models` lists the models the tenant may use (needs `agents:read`).
@@ -168,5 +166,4 @@ botpods_list_usage_by_agent {}
 
 - `references/scopes.md`: every scope and what it allows.
 - `references/console.md`: console hand-off table.
-- API reference: https://docs.botpods.app/api-reference/introduction.
-- Authentication guide: https://docs.botpods.app/guides/authentication
+- The API reference and the Authentication guide in the BotPods docs.
