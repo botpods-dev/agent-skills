@@ -1,7 +1,5 @@
 # Agent field reference
 
-Source: the Create agent page of the public API reference in the BotPods docs.
-
 ## `model_params`
 
 | Field | Range |
@@ -18,20 +16,20 @@ Leave them out to inherit the tenant defaults, which are set in the console on t
 
 ## `limits`
 
-`limits.max_turns` 1-200, `limits.timeout_s` 10-900, `limits.on_sandbox_lost` `continue` or `fail`. camelCase aliases (`maxTurns`, `timeoutS`, `onSandboxLost`) are accepted. Out-of-range values return `400 invalid_request`.
+`limits.max_turns` 1-200, `limits.timeout_s` 10-900, `limits.on_sandbox_lost` `continue` or `fail`. Out-of-range values return `400 invalid_request`.
 
 ## Tool grants
 
-Fields sent in `botpods_create_agent` / `botpods_update_agent`:
+Fields passed to `botpods_create_agent` and `botpods_update_agent`:
 
-- `tools`: `[{"name": "bash"}, {"name": "browser_navigate", "requires_approval": true}]`
-- `mcp_tools`: `[{"connection_id": "mcp_000000000000000000000000", "tool": "search_issues"}, {"connection_id": "mcp_000000000000000000000000", "tool": "create_issue", "requires_approval": true, "preload": true}]`
+- `tools`: built-in tool grants. Each entry names a tool and may ask for approval before each call.
+- `mcp_tools`: MCP tool grants. Each entry names a connection id (starting with mcp_) and a tool name, and may ask for approval and mark the tool as preloaded.
 
-With `tool_loading: "lazy"` only `preload: true` grants are offered up front; the model finds the rest through a search tool. An agent can only be granted tools from connections owned by the same end user. A grant for a tool that is not yet approved on the connection is accepted but the agent cannot call it.
+With `tool_loading` set to lazy, only preloaded grants are offered up front; the model finds the rest through a search tool. An agent can only be granted tools from connections owned by the same end user. A grant for a tool that is not yet approved on the connection is accepted but the agent cannot call it.
 
 ## `secret_refs`
 
-`[{"name": "GITHUB_TOKEN", "allowed_hosts": ["API_HOST"]}]`. Normally synced automatically when a secret is saved with an agent access scope (see `botpods-connections`).
+A list of entries, each naming a secret and the hosts it may be used for. Normally synced automatically when a secret is saved with an agent access scope (see `botpods-connections`).
 
 ## Listing
 
@@ -40,4 +38,4 @@ With `tool_loading: "lazy"` only `preload: true` grants are offered up front; th
 ## Archive effects
 
 Permanent. Schedules and triggers of the agent become `enabled: false`; its environment reference is released; existing sessions refuse new messages with `409 agent_archived`; the archived agent can still be edited but never runs.
-See "What archiving does" in the Agents guide of the BotPods docs.
+The Agents guide of the BotPods docs explains what archiving does.
