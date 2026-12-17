@@ -169,6 +169,7 @@ const DIRECTORY_WORDS = [
   [/\$\{|\$[A-Z_]{2,}/, "variable"],
   [/&#x?[0-9a-f]+;/i, "character code"],
   [/\{\{/, "template"],
+  [/\b(reconnect(s|ed|ing)?|re-add|re-run|in their client|server list|CI)\b/, "client setup step in plain words"],
   [/\b(authorization|bearer|env)\b|bp_tok_/i, "credential header or environment block"],
   [/\bwindow\.\w/, "browser address code"],
 ];

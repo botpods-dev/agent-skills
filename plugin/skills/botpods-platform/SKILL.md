@@ -11,7 +11,7 @@ BotPods runs AI agents in sandboxes and exposes everything through one API. This
 
 The hosted BotPods MCP server (the plugin connects it) signs the user in with OAuth in the browser: you never handle, ask for or reference a token. The tool names start with `botpods_`.
 
-**If the `botpods_*` tools are missing**, tell the user to connect the server. The Claude Code plugin adds it automatically; otherwise they add the BotPods MCP server as a remote (HTTP) MCP server in their client and authenticate. The address is on the Connect your agent page of the BotPods console. In the browser they pick a tenant and an access level. You then act as that user, with their role narrowed to what was granted. Governance can never be granted. The user can revoke the connection in the console under Connect your agent, Connected apps.
+**If the BotPods tools are missing**, the BotPods connection is not active: send the user to the Connect your agent page of the BotPods console (no BotPods tool, `botpods_console_guide` included, works until then). When they sign in, they pick a tenant and an access level. You then act as that user, with their role narrowed to what was granted. Governance can never be granted. The user can revoke the connection in the console under Connect your agent, Connected apps.
 
 The tools you see are filtered by the scopes granted to the connection.
 
@@ -35,21 +35,11 @@ Not available over MCP: token exchange, WebSocket and SSE streams, binary file t
 
 When a tool error includes a `console` object (console link, steps and docs link), relay it to the user as is, then offer to continue.
 
-**When a tool call fails with `insufficient_scope`**, the scope was not granted to this connection. Tell the user to reconnect with a wider access level: in Claude Code reconnect the `botpods` server from the MCP server list and authenticate again (or remove and re-add the server), or revoke the connection in the console (Connect your agent, Connected apps) and sign in again. **When the user's role lacks the permission**, ask a tenant admin to change it.
+**When a tool call fails with `insufficient_scope`**, the scope was not granted to this connection. The user signs in to BotPods again with a wider access level: they revoke the connection in the console (Connect your agent, Connected apps), and BotPods asks them to sign in on the next tool call. **When the user's role lacks the permission**, ask a tenant admin to change it.
 
-## Running without MCP (CI and scripts)
+## Service accounts
 
-Only for headless runs where the OAuth sign-in is not possible. OAuth tokens work only on the MCP server, not on the REST API, so REST uses a service-account token, sent as the Authentication guide in the BotPods docs describes.
-
-**Never ask the user to paste a token into the chat, and never print, log or write one to a file.** The user keeps it in their CI secret store.
-
-A human creates the token once in the console (an API cannot create service accounts, by design):
-
-1. Roles: create a role with the minimum scopes (see [Scope presets](#scope-presets)).
-2. Service accounts: create one and attach the role.
-3. In the service account's drawer, generate an API token with an expiry.
-
-Console pages and steps: `references/console.md` (or call `botpods_console_guide`). Guide: the Connect your coding agent guide in the BotPods docs.
+Service accounts and their API tokens are for automation outside this plugin. They are created only by a human in the console (Roles, then Service Accounts); see `references/console.md` or call `botpods_console_guide`. Over the BotPods tools you always act as the signed-in user.
 
 ## Concepts
 
@@ -98,8 +88,8 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 
 | Status / code | Meaning | What to do |
 | --- | --- | --- |
-| `401 unauthenticated` / `invalid_token` | Over MCP: the sign-in expired or was revoked. Over REST: the token is missing, malformed, expired or revoked. | MCP: the user reconnects the server in their client and authenticates (or signs in again after revoking under Connect your agent, Connected apps). REST: check the token is sent with each request; if the token expired or was revoked, the user creates a new one (console, Service accounts). |
-| `403 insufficient_scope` | The scope this operation needs was not granted: to this MCP connection, or to the token's role. | Name the missing scope to the user. MCP: reconnect with a wider access level (reconnect the server, authenticate again). REST: add it to the role or use a wider preset. See [Operations you can't do](#operations-you-cant-do-send-the-user-to-the-console). |
+| `401 unauthenticated` / `invalid_token` | Over MCP: the sign-in expired or was revoked. Over REST: the token is missing, malformed, expired or revoked. | MCP: the user signs in to BotPods again (after revoking under Connect your agent, Connected apps, if needed). REST: check the token is sent with each request; if the token expired or was revoked, the user creates a new one (console, Service accounts). |
+| `403 insufficient_scope` | The scope this operation needs was not granted: to this MCP connection, or to the token's role. | Name the missing scope to the user. MCP: the user signs in again with a wider access level. REST: add it to the role or use a wider preset. See [Operations you can't do](#operations-you-cant-do-send-the-user-to-the-console). |
 | `403 forbidden_resource` / `agent_access_denied` | The scope is granted, but the role binding is restricted to other agents or users. | The user widens the binding's restriction in the console. |
 | `403 acting_user_denied` | The acting end user does not exist, is inactive, or is outside the binding (REST only). | Drop the acting end user, or ask the user to pick an active one the binding allows. |
 | `403 limit_exceeded` / `hosted_compute_not_entitled` | The plan does not include this. | Send the user to Plan & limits in the console. |
@@ -128,6 +118,7 @@ Build can create and publish agents but cannot start sessions; Operate is needed
 
 - Prefer read calls first: list agents, environments, connections and models to learn what exists before creating anything.
 - Before any destructive or costly call, state what you will do and get the user's explicit confirmation: archiving or deleting anything, cancelling a run, creating or deleting schedules and triggers, creating or rotating secrets, creating sessions or sending messages (they spend money), changing tenant defaults.
+- Never ask the user to paste a token into the chat, and never print, log or write one to a file.
 - Never put secret values in prompts, files, logs, chat or tool arguments. Secrets are write-only; the user enters the value in the console (`references/console.md`, Secrets vault).
 - Create with the minimum: smallest model that works, limits (`limits.max_turns`, `daily_budget_usd`) on new agents.
 
@@ -139,7 +130,7 @@ Some things are intentionally not available through the API: team members and in
 
 1. Tell the user why it cannot be done here (for example "service accounts can only be managed in the console" or "this connection lacks `agents:write`").
 2. Give the exact place: the console page name, a few short steps, and the docs how-to guide. Take them from the table in `references/console.md`, or call `botpods_console_guide`, which returns the console links, steps and docs links.
-3. Offer to continue once they are done, and say how you will verify (for example re-run `botpods_list_agents`).
+3. Offer to continue once they are done, and say how you will verify (for example call `botpods_list_agents` again).
 4. If a tool error or `botpods_console_guide` returns a `console` object, prefer it over the table; fall back to `references/console.md` otherwise.
 
 Example reply: "I can't create roles through the API. Open the Roles page of the BotPods console, click Create Role, choose the Build preset scopes, then attach the role to your service account on the Service Accounts page. Tell me when done and I'll retry."

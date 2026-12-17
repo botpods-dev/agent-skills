@@ -12,9 +12,9 @@ The how-to guides are in the BotPods docs.
 | --- | --- | --- | --- |
 | Invite or remove a teammate, change a member's roles | Users (Users & Team, tab Console Team) | Add Member, enter the email, add at least one role binding, Save Member. No email is sent: tell the teammate to sign in with that exact address. | Team and tenants guide |
 | Create or edit a role, widen or narrow scopes | Roles | Create Role, name it, tick the scopes (see the Scope presets in `botpods-platform`), Create Role. Attach it under Service Accounts or Users & Team. | Roles and scopes guide |
-| Create a service account, attach a role, make or revoke a token | Service Accounts | Create Service Account, pick a Role (optionally restrict to agents or end users), Create. Open its drawer, choose a Token expiry on the token tab, Generate API Token, copy it once into their CI secret store or password manager (never into the chat). | Authentication guide |
+| Create a service account, attach a role, make or revoke a token | Service Accounts | Create Service Account, pick a Role (optionally restrict to agents or end users), Create. Open its drawer, choose a Token expiry on the token tab, Generate API Token, copy it once into their own secret store or password manager (never into the chat). | Authentication guide |
 | Rename the tenant, set the model-provider key, delete the tenant | Tenant page | Open the tenant page. Administrators only. | Team and tenants guide |
-| Connect a coding agent or widen its access | Connect your agent | Follow the page: for OAuth, add the BotPods MCP server and sign in (revoke or review under Connected apps); for CI and REST, pick a scope preset, create the service account and token and store it in their CI secret store. | Connect your coding agent guide |
+| Connect a coding agent or widen its access | Connect your agent | Follow the page. Review or revoke signed-in apps under Connected apps; service-account tokens go into the user's own secret store, never into the chat. | Connect your coding agent guide |
 | See or raise plan limits (agents, sessions, hosted compute, ...) | Plan & limits | Read what the plan includes and current usage. Plan changes are not available through the API. | Errors, limits and pagination guide |
 | Read or export the audit log in the UI | Audit Logs | Filter by actor, action, outcome and date; export JSONL or CSV. The audit log has no MCP tool. | Audit log guide |
 | Set tenant budget caps | Usage & Budgets | Fill Tenant Budget Controls (daily and monthly USD), Save Budgets. | Usage and budgets guide |
@@ -43,10 +43,10 @@ The how-to guides are in the BotPods docs.
 
 ## Typical hand-offs
 
-- A tool call denied because the scope was not granted to this OAuth connection: the user reconnects with a wider access level (Claude Code: reconnect the `botpods` server and authenticate again; or revoke it at the Connect your agent page, Connected apps, and sign in again). If their role lacks it, a tenant admin changes the role at the Roles page.
+- A tool call denied because the scope was not granted to this OAuth connection: the user signs in again with a wider access level (they revoke it at the Connect your agent page, Connected apps, and sign in again). If their role lacks it, a tenant admin changes the role at the Roles page.
 - `403 insufficient_scope` on a write over REST: the token's role lacks the scope. Send the user to the Roles page (add the scope) and, if the role is shared, the Service Accounts page (check the binding).
 - `403 acting_user_denied`: the binding is restricted to other end users. Service Accounts page, Edit Bindings.
 - `403 limit_exceeded` or `hosted_compute_not_entitled`: the Plan & limits page.
-- `401 invalid_token` after it worked before: over MCP, the sign-in expired or was revoked, so the user reconnects the server and authenticates again. Over REST, the token expired or was revoked: Service Accounts page, open the account, Generate API Token.
+- `401 invalid_token` after it worked before: over MCP, the sign-in expired or was revoked, so the user signs in to BotPods again. Over REST, the token expired or was revoked: Service Accounts page, open the account, Generate API Token.
 - Agent cannot run because no model key is configured: the tenant page, add the key.
 - An MCP connection needs OAuth: call `botpods_authorize_connection` with the `connection_id`, give the user the returned `authorize_url` to open; or the MCP Servers page, Authorize OAuth.
