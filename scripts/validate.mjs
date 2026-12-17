@@ -179,6 +179,16 @@ for (const f of files.filter((p) => p.startsWith(pluginRoot + "/") && p !== join
   });
 }
 
+// Skills carry no web addresses and nothing that reads as a command: once the plugin is live,
+// addresses outside the plugin README block updates. Links belong in plugin/README.md.
+for (const f of files.filter((p) => p.startsWith(skillsDir + "/"))) {
+  readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+    if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(app|com|io|dev|org|net)\b/i.test(line)) fail(`${rel(f)}:${i + 1}: web address in a skill (put links in plugin/README.md)`);
+    if (/```/.test(line)) fail(`${rel(f)}:${i + 1}: code block in a skill (describe tool calls in prose)`);
+    if (/\b(GET|POST|PUT|PATCH|DELETE) \/|\/v1\b/.test(line)) fail(`${rel(f)}:${i + 1}: REST request in a skill (name the MCP tool)`);
+  });
+}
+
 if (errors.length) {
   console.error(errors.map((e) => `error: ${e}`).join("\n"));
   console.error(`\n${errors.length} problem(s) found`);

@@ -11,9 +11,9 @@ Scopes (Build preset): `connections:read`/`connections:write`, `secrets:read`/`s
 
 ## How tools reach an agent
 
-1. **Connection** (`botpods_create_connection`, `POST /v1/connections`): where the MCP server is. Two transports: `remote_http` (an HTTPS URL on a public MCP host) and `local_stdio` (a process the platform runs in the agent's sandbox). The transport and its `remote` or `local` block cannot be changed later; delete and recreate instead.
-2. **Discover** (`botpods_discover_connection_tools`, `POST /v1/connections/{id}/discover`): lists the server's tools with their schemas.
-3. **Approve** (`botpods_approve_connection_tools`, `POST /v1/connections/{id}/approve-tools` with `tools: ["name", ...]`): pins each tool to the schema the user reviewed. If the server later changes a tool, discovery reports drift and it needs approval again.
+1. **Connection** (`botpods_create_connection`): where the MCP server is. Two transports: `remote_http` (an HTTPS URL on a public MCP host) and `local_stdio` (a process the platform runs in the agent's sandbox). The transport and its `remote` or `local` block cannot be changed later; delete and recreate instead.
+2. **Discover** (`botpods_discover_connection_tools`): lists the server's tools with their schemas.
+3. **Approve** (`botpods_approve_connection_tools` with `tools` set to a list of tool names): pins each tool to the schema the user reviewed. If the server later changes a tool, discovery reports drift and it needs approval again.
 4. **Grant** to an agent: add `{"connection_id": "mcp_...", "tool": "name"}` to the agent's `mcp_tools` (`botpods_update_agent`, see `botpods-agents`). An unapproved tool is accepted but the agent cannot call it.
 
 Review the tool list with the user before approving; approve only what the task needs. Set `requires_approval: true` on grants of tools that write or spend.
@@ -22,7 +22,7 @@ Review the tool list with the user before approving; approve only what the task 
 
 - `none`.
 - `static_headers`: `{"static_headers": {"X-Api-Key": "SECRET_NAME"}}` maps a header name to the **name** of a stored secret, never a value. The secret must be kind `static` and its `allowed_hosts` must include the connection URL's host; the agent must have access to the secret.
-- `oauth`: after creating, call `botpods_authorize_connection` (`POST /v1/connections/{id}/authorize`). It returns `authorize_url`: give it to the user to open and sign in; the connection then becomes connected. (Also possible in the console, see `botpods-platform/references/console.md`.)
+- `oauth`: after creating, call `botpods_authorize_connection`. It returns `authorize_url`: give it to the user to open and sign in; the connection then becomes connected. (Also possible in the console, see `botpods-platform/references/console.md`.)
 
 For `local_stdio`, `local` describes the process to start, a map from variable name to **secret name** (see the tool schema), and `egress_hosts` (exact hostnames the process may reach; empty blocks all network). The process only sees placeholders; the real value is substituted on outbound requests to the listed hosts. Local servers need a placement set once for the tenant (`hosted` or an `sbp_...` pool id). It has no tool: the user sets it in the console (`botpods_console_guide`); tell them which to pick. While unset, discovery returns `409` and runs that need one are refused with `local_mcp_pool_required`. Confirm the placement with the user. Details: `references/connections.md`.
 
@@ -36,13 +36,13 @@ A secret value can never be read back, by you or the agent. Agents use a placeho
 
 | Kind | Category | Use |
 | --- | --- | --- |
-| `static` | `workspace` | API key or token; needs `allowed_hosts` (wildcards like `*.example.com` work) |
+| `static` | `workspace` | API key or token; needs `allowed_hosts` (wildcards of the form `*.` followed by a domain work) |
 | `totp_seed` | `workspace` | Base32 TOTP seed for `fill_totp` |
-| `fields` | `browser` | Login form fields; needs `allowed_origins` (exact `https://` origins) |
+| `fields` | `browser` | Login form fields; needs `allowed_origins` (exact origins with the https scheme) |
 | `browser_session` | `browser` | Saved browser session, captured in the console |
 
 - `botpods_list_secrets` lists names, kinds, scopes, hosts and sync status. That is all you do with secrets over MCP, plus `botpods_delete_secret`.
-- **A secret value must never go through the chat, files or tool arguments, so the user creates, replaces or rotates secrets in the console Secrets page** (`/secrets`, see [console hand-off](../botpods-platform/references/console.md)). Call `botpods_console_guide` for the steps and relay them. Tell the user the name, kind, allowed hosts (or origins) and agent scope to use, so the connection or agent you set up afterwards can reference it by name.
+- **A secret value must never go through the chat, files or tool arguments, so the user creates, replaces or rotates secrets in the Secrets page of the console** (see [console hand-off](../botpods-platform/references/console.md)). Call `botpods_console_guide` for the steps and relay them. Tell the user the name, kind, allowed hosts (or origins) and agent scope to use, so the connection or agent you set up afterwards can reference it by name.
 - Rules the console applies when the user creates or replaces a secret (name: letters, digits, `_`, starts with a letter, up to 64 chars; replacing an existing name needs `"replace_of": {"revision": <current revision>}`, otherwise `409 revision_conflict`; scope `all_agents` or `specific_agents` with `agent_ids`; it updates the agents' `secret_refs` automatically). There is no tool for it, because it needs the value.
 - `botpods_delete_secret` (`secret_name`) removes it from every agent at once. Confirm first.
 
@@ -54,48 +54,15 @@ A secret value can never be read back, by you or the agent. Agents use a placeho
 
 ## Examples
 
-List connections and secrets (names only; needs `connections:read`, `secrets:read`), (local MCP placement is console only):
-
-```text
-botpods_list_connections {}
-botpods_list_secrets {}
-```
-
-Add a remote MCP server whose `X-Api-Key` header comes from a secret the user already stored in the console (needs `connections:write`). The secret's `allowed_hosts` must include `mcp.example.com`:
-
-```text
-botpods_create_connection {"name": "Example tracker", "transport": "remote_http", "url": "https://mcp.example.com/mcp", "auth_type": "static_headers", "static_headers": {"X-Api-Key": "EXAMPLE_API_KEY"}}
-```
-
-Discover, then approve the tools the user chose:
-
-```text
-botpods_discover_connection_tools {"connection_id": "CONNECTION_ID"}
-botpods_approve_connection_tools {"connection_id": "CONNECTION_ID", "tools": ["search_issues"]}
-```
-
-Grant an approved tool to an agent (read the agent first and merge with its existing `mcp_tools`):
-
-```text
-botpods_get_agent {"agent_id": "AGENT_ID"}
-botpods_update_agent {"agent_id": "AGENT_ID", "mcp_tools": [{"connection_id": "CONNECTION_ID", "tool": "search_issues"}]}
-```
-
-OAuth connections: get the URL the user must open:
-
-```text
-botpods_authorize_connection {"connection_id": "CONNECTION_ID"}
-```
-
-Read per-tool approval preferences:
-
-```text
-botpods_get_connection_permissions {"connection_id": "CONNECTION_ID"}
-```
+- List connections and secrets (names only; needs `connections:read`, `secrets:read`; local MCP placement is console only): `botpods_list_connections`, `botpods_list_secrets`.
+- Add a remote MCP server whose `X-Api-Key` header comes from a secret the user already stored in the console (needs `connections:write`; the secret's `allowed_hosts` must include the server's host): `botpods_create_connection` with `name` "Example tracker", `transport` "remote_http", `url` "MCP_SERVER_URL", `auth_type` "static_headers" and `static_headers` `{"X-Api-Key": "EXAMPLE_API_KEY"}`.
+- Discover, then approve the tools the user chose: `botpods_discover_connection_tools` with `connection_id` "CONNECTION_ID", then `botpods_approve_connection_tools` with `connection_id` "CONNECTION_ID" and `tools` `["search_issues"]`.
+- Grant an approved tool to an agent (read the agent first and merge with its existing `mcp_tools`): `botpods_get_agent` with `agent_id` "AGENT_ID", then `botpods_update_agent` with `agent_id` "AGENT_ID" and `mcp_tools` `[{"connection_id": "CONNECTION_ID", "tool": "search_issues"}]`.
+- OAuth connections, get the URL the user must open: `botpods_authorize_connection` with `connection_id` "CONNECTION_ID".
+- Read per-tool approval preferences: `botpods_get_connection_permissions` with `connection_id` "CONNECTION_ID".
 
 Send the agent's complete `mcp_tools` list (read the agent first, add your grant, send it back) and check the response, so existing grants are not lost.
 
 ## Related
 
-- https://docs.botpods.app/guides/mcp-connections
-- https://docs.botpods.app/guides/secrets
+- The MCP connections guide and the Secrets guide in the BotPods docs.

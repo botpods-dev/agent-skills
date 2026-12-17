@@ -1,6 +1,6 @@
 # Environment reference
 
-Source: https://docs.botpods.app/guides/environments
+Source: the Environments guide in the BotPods docs.
 
 Which environment a session uses, in order: the session's `environment_id`, the agent's `environment_id`, the tenant default. None: `409 environment_required`.
 

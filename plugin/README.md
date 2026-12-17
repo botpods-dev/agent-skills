@@ -31,7 +31,29 @@ To change the access level, reconnect the `botpods` server from Claude Code's MC
 ## Links
 
 - Documentation: https://docs.botpods.app
-- Connect your agent guide: https://docs.botpods.app/guides/agents/connect-your-agent
+- Console: https://platform.botpods.app
+- Docs guides:
+  - Concepts: https://docs.botpods.app/guides/concepts
+  - Authentication: https://docs.botpods.app/guides/authentication
+  - Connect your coding agent: https://docs.botpods.app/guides/agents/connect-your-agent
+  - Roles and scopes: https://docs.botpods.app/guides/roles-and-scopes
+  - Team and tenants: https://docs.botpods.app/guides/team-and-tenants
+  - Errors, limits and pagination: https://docs.botpods.app/guides/errors
+  - Audit log: https://docs.botpods.app/guides/audit-log
+  - Usage and budgets: https://docs.botpods.app/guides/usage-and-budgets
+  - Agents (including what archiving does): https://docs.botpods.app/guides/agents
+  - Models: https://docs.botpods.app/guides/models-and-settings
+  - Environments: https://docs.botpods.app/guides/environments
+  - Sandbox pools: https://docs.botpods.app/guides/sandbox-pools
+  - Sessions and runs: https://docs.botpods.app/guides/sessions-and-runs
+  - Streaming: https://docs.botpods.app/guides/streaming
+  - MCP connections: https://docs.botpods.app/guides/mcp-connections
+  - Secrets: https://docs.botpods.app/guides/secrets
+  - Schedules and triggers: https://docs.botpods.app/guides/automations
+  - Outbound webhooks: https://docs.botpods.app/guides/webhooks
+  - End users: https://docs.botpods.app/guides/runtime-users
+  - API reference, introduction: https://docs.botpods.app/api-reference/introduction
+  - API reference, create agent: https://docs.botpods.app/api-reference/agents/create-agent
 - Privacy policy: https://botpods.app/privacy
 - Source: https://github.com/botpods-dev/agent-skills
 

@@ -7,7 +7,7 @@ description: Explain BotPods remote sandbox pools (customer-run compute) and gui
 
 Read `botpods-platform` first (it covers connecting the MCP server, IDs, errors and the console hand-off).
 
-By default sandboxes run on the built-in `hosted` pool. A **remote pool** runs them on the customer's machines: the customer runs a connector there, which connects out to the platform. **There are no pool tools over MCP.** All pool management (create, edit, re-enroll, revoke, registration tokens) is done by the user in the console, because creating a pool and re-enrolling it produce a one-time registration token. Your job is to explain the concepts, send the user to the console with `botpods_console_guide` (topic `sandbox-pools`) and the Environments row of `botpods-platform/references/console.md`, and then do the environment part with the tools. Running the connector is customer-side and is documented at https://docs.botpods.app/guides/sandbox-pools.
+By default sandboxes run on the built-in `hosted` pool. A **remote pool** runs them on the customer's machines: the customer runs a connector there, which connects out to the platform. **There are no pool tools over MCP.** All pool management (create, edit, re-enroll, revoke, registration tokens) is done by the user in the console, because creating a pool and re-enrolling it produce a one-time registration token. Your job is to explain the concepts, send the user to the console with `botpods_console_guide` (topic `sandbox-pools`) and the Environments row of `botpods-platform/references/console.md`, and then do the environment part with the tools. Running the connector is customer-side and is documented in the Sandbox pools guide in the BotPods docs.
 
 Scopes for the user's console role: `sandbox_pools:read` and `sandbox_pools:write` (not part of the Build or Operate presets). Environments use `environments:write`.
 
@@ -34,29 +34,14 @@ Environments are the only pool-related thing the tools touch: `botpods_list_envi
 - Issue a new one-time registration token (re-enroll, for example when moving the connector to a new machine). Enrolling replaces the pool's keys, so the user should confirm first.
 - Revoke a pool: permanent, closes its connection, and runs that need it fail afterwards. It is refused (`pool_in_use`) while an environment uses it. Before the user revokes, list the affected environments with `botpods_list_environments` and tell them which to move or delete (`botpods_update_environment`, `botpods_delete_environment`; confirm deletes first).
 
-Errors on environments and pools: `invalid_sandbox_pool`, `pool_lacks_workspace`, `pool_lacks_browser`, `pool_lacks_mcp`, `pool_in_use`, `pool_instances_unknown`, and plan limits `403 limit_exceeded` / `hosted_compute_not_entitled` (send the user to /plan-limits, see `botpods-platform/references/console.md`).
+Errors on environments and pools: `invalid_sandbox_pool`, `pool_lacks_workspace`, `pool_lacks_browser`, `pool_lacks_mcp`, `pool_in_use`, `pool_instances_unknown`, and plan limits `403 limit_exceeded` / `hosted_compute_not_entitled` (send the user to the Plan & limits page, see `botpods-platform/references/console.md`).
 
 ## Examples
 
-See which environments exist and which pool they use:
-
-```text
-botpods_list_environments {}
-```
-
-Environment on the pool, using a size the pool reported (replace `SIZE` with one of its `instanceTypes`):
-
-```text
-botpods_create_environment {"name": "On-prem workspace", "sandbox_pool": "POOL_ID", "workspace_instance": "SIZE", "browser_enabled": false}
-```
-
-Hand-off for everything else:
-
-```text
-botpods_console_guide {"topic": "sandbox-pools"}
-```
+- See which environments exist and which pool they use: `botpods_list_environments`.
+- Environment on the pool, using a size the pool reported (replace `SIZE` with one of its `instanceTypes`): `botpods_create_environment` with `name` "On-prem workspace", `sandbox_pool` "POOL_ID", `workspace_instance` "SIZE" and `browser_enabled` false.
+- Hand-off for everything else: `botpods_console_guide` with `topic` "sandbox-pools".
 
 ## Related
 
-- https://docs.botpods.app/guides/sandbox-pools
-- https://docs.botpods.app/guides/environments
+- The Sandbox pools guide and the Environments guide in the BotPods docs.
