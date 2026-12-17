@@ -155,6 +155,29 @@ for (const f of mdFiles) {
   }
 }
 
+// The plugin directory's text check rejects words in every file of the plugin folder
+// (install steps, shell and package-manager commands, variables, settings, credentials and
+// hook names, agent files, CLI options, slash commands, character codes, templates).
+// Web addresses are stripped first: they do not block a new plugin.
+const DIRECTORY_WORDS = [
+  [/\b(install(s|ed|ing|ation)?|download(s|ed|ing)?)\b/i, "install or download step"],
+  [/\b(npm|npx|pnpm|yarn|pip3?|pipx|uvx?|brew|apt(-get)?|docker|curl|wget|openssl|printf|bash -c)\b/i, "shell or package-manager command"],
+  [/\b(settings?|credentials?|hooks?)\b/i, "settings, credentials or hooks word"],
+  [/\b(CLAUDE|AGENTS|GEMINI)\.md\b|\.mcp\.json|settings\.json|config\.toml|(^|[\s`'"])\.env\b/, "agent or settings file name"],
+  [/(^|[\s`(])--[a-z][a-z-]+/, "command-line option"],
+  [/(^|[\s`(\[])\/(mcp|plugin|hooks|agents|config|install|login)\b/, "slash command"],
+  [/\$\{|\$[A-Z_]{2,}/, "variable"],
+  [/&#x?[0-9a-f]+;/i, "character code"],
+  [/\{\{/, "template"],
+  [/\bwindow\.\w/, "browser address code"],
+];
+for (const f of files.filter((p) => p.startsWith(pluginRoot + "/") && p !== join(pluginRoot, "LICENSE"))) {
+  const lines = readFileSync(f, "utf8").replace(/https?:\/\/[^\s)>"'`]+/g, "URL").split("\n");
+  lines.forEach((line, i) => {
+    for (const [re, label] of DIRECTORY_WORDS) if (re.test(line)) fail(`${rel(f)}:${i + 1}: plugin directory text check: ${label}`);
+  });
+}
+
 if (errors.length) {
   console.error(errors.map((e) => `error: ${e}`).join("\n"));
   console.error(`\n${errors.length} problem(s) found`);

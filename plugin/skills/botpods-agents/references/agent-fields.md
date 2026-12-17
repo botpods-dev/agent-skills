@@ -14,7 +14,7 @@ Source: the public API reference, https://docs.botpods.app/api-reference/agents/
 | `providers` | 1 to 16 upstream provider slugs |
 | `fallbackModels` | up to 3 models tried in order |
 
-Leave them out to inherit the tenant defaults, which are set in the console under runtime settings (no tool).
+Leave them out to inherit the tenant defaults, which are set in the console on the tenant runtime defaults page (no tool).
 
 ## `limits`
 

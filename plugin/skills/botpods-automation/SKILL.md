@@ -31,9 +31,9 @@ Automations target a **published** agent and run as the end user who owns them (
 
 ## Webhook triggers
 
-Creating a trigger is **console only** (`POST /v1/triggers` has no tool), because the response carries a one-time signing secret. Send the user to the Automations page. What they set: `agent_id` required; `verify` is `token` (default), `hmac-sha256` or `github` (GitHub-style `X-Hub-Signature-256`); `input_template` must contain `{{payload}}`; `session_mode` as above. The trigger gets a relative `url` `/hooks/<id>` and a one-time `secret` (`whsec_...`). **The secret is shown once and is not retrievable.** Tell the user to store it in their own secret manager; it never appears in chat, tool results or files.
+Creating a trigger is **console only** (`POST /v1/triggers` has no tool), because the response carries a one-time signing secret. Send the user to the Automations page. What they set: `agent_id` required; `verify` is `token` (default), `hmac-sha256` or `github` (GitHub-style `X-Hub-Signature-256`); `input_template` must contain the payload placeholder; `session_mode` as above. The trigger gets a relative `url` (the path the external system calls) and a one-time `secret` (`whsec_...`). **The secret is shown once and is not retrievable.** Tell the user to store it in their own secret manager; it never appears in chat, tool results or files.
 
-Calling a trigger (the external caller's side, not an MCP tool), `POST https://platform.botpods.app/hooks/<trigger id>`, body up to 64 KB:
+Calling a trigger (the external caller's side, not an MCP tool): a `POST` to `https://platform.botpods.app` followed by the trigger's `url`, body up to 64 KB:
 
 | `verify` | The caller sends |
 | --- | --- |
@@ -45,7 +45,7 @@ Send a stable `X-Platform-Delivery-Id` for safe retries (a repeat returns `"dupl
 
 ## Outbound webhooks
 
-Creating a webhook is **console only** (`POST /v1/webhooks` has no tool), because the response includes `signing_secret` once. The user sets: `url` (public HTTPS, no credentials) required; optional `description`, `events` (default all: `run.completed`, `run.failed`, `run.cancelled`, `run.approval_required`, `run.question_asked`, `run.secret_requested`, `session.assistant_message`, `sandbox.save_failed`, or `*`), `status` (`active` or `paused`).
+Creating a webhook is **console only** (`POST /v1/webhooks` has no tool), because the response includes `signing_secret` once. The user sets: `url` (public HTTPS, no user name or password in it) required; optional `description`, `events` (default all: `run.completed`, `run.failed`, `run.cancelled`, `run.approval_required`, `run.question_asked`, `run.secret_requested`, `session.assistant_message`, `sandbox.save_failed`, or `*`), `status` (`active` or `paused`).
 
 Each delivery is a `POST` with JSON `{id, type, tenant_id, created_at, data}` and headers `X-Botpods-Event`, `X-Botpods-Delivery-Id`, `X-Botpods-Signature-256` (`sha256=` plus hex HMAC-SHA256 of the raw body with the signing secret). Respond `2xx` within 8 seconds; failed deliveries are retried up to 6 times. Deduplicate on the delivery id.
 
@@ -99,17 +99,7 @@ botpods_update_webhook {"webhook_id": "WEBHOOK_ID", "status": "paused"}
 
 ### Calling a trigger from the external system
 
-This runs on the other system, not through the MCP tools. It signs `<timestamp>.<body>` with the trigger secret you were given once (placeholders in capitals):
-
-```bash
-printf '%s' '1767225600000.{"order_id": 123}' | openssl dgst -sha256 -hmac 'YOUR_TRIGGER_SECRET' -hex
-curl -sS -X POST "https://platform.botpods.app/hooks/TRIGGER_ID" \
-  -H "X-Platform-Timestamp: 1767225600000" \
-  -H "X-Platform-Signature-256: sha256=HEX_SIGNATURE_FROM_ABOVE" \
-  -H "Content-Type: application/json" -d '{"order_id": 123}'
-```
-
-Replace `1767225600000` with the current timestamp in milliseconds (it must be within 5 minutes), and `HEX_SIGNATURE_FROM_ABOVE` with the hex digest printed by the first command. For a `token` trigger send `-H "Authorization: Bearer YOUR_TRIGGER_SECRET"` instead.
+This runs on the other system, not through the MCP tools: the caller signs `<timestamp>.<body>` with the trigger secret it was given once, as in the table above, and sends the timestamp and signature headers with the JSON body. The timestamp is in milliseconds and must be within 5 minutes. Guide: https://docs.botpods.app/guides/automations
 
 ## Related
 

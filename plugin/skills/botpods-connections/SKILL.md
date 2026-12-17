@@ -1,6 +1,6 @@
 ---
 name: botpods-connections
-description: Add MCP connections to BotPods, discover and approve their tools, grant them to agents, authorize OAuth, and manage write-only secrets. Use when an agent needs external tools (MCP servers) or credentials such as API keys.
+description: Add MCP connections to BotPods, discover and approve their tools, grant them to agents, authorize OAuth, and manage write-only secrets. Use when an agent needs external tools (MCP servers) or secrets such as API keys.
 ---
 
 # BotPods MCP connections and secrets
@@ -11,7 +11,7 @@ Scopes (Build preset): `connections:read`/`connections:write`, `secrets:read`/`s
 
 ## How tools reach an agent
 
-1. **Connection** (`botpods_create_connection`, `POST /v1/connections`): where the MCP server is. Two transports: `remote_http` (an HTTPS URL on a public MCP host) and `local_stdio` (a process the platform runs in the agent's sandbox, such as an `npx` package). The transport and its settings cannot be changed later; delete and recreate instead.
+1. **Connection** (`botpods_create_connection`, `POST /v1/connections`): where the MCP server is. Two transports: `remote_http` (an HTTPS URL on a public MCP host) and `local_stdio` (a process the platform runs in the agent's sandbox). The transport and its `remote` or `local` block cannot be changed later; delete and recreate instead.
 2. **Discover** (`botpods_discover_connection_tools`, `POST /v1/connections/{id}/discover`): lists the server's tools with their schemas.
 3. **Approve** (`botpods_approve_connection_tools`, `POST /v1/connections/{id}/approve-tools` with `tools: ["name", ...]`): pins each tool to the schema the user reviewed. If the server later changes a tool, discovery reports drift and it needs approval again.
 4. **Grant** to an agent: add `{"connection_id": "mcp_...", "tool": "name"}` to the agent's `mcp_tools` (`botpods_update_agent`, see `botpods-agents`). An unapproved tool is accepted but the agent cannot call it.
@@ -49,7 +49,7 @@ A secret value can never be read back, by you or the agent. Agents use a placeho
 ## Safety
 
 - Confirm before: deleting a connection or secret, approving tools, the user changing the local MCP placement.
-- Deleting a connection (`botpods_delete_connection`) removes its tools from every agent immediately and purges its stored credentials.
+- Deleting a connection (`botpods_delete_connection`) removes its tools from every agent immediately and purges its stored OAuth tokens.
 - Restrict a secret's `allowed_hosts` to exactly the hosts that need it.
 
 ## Examples
