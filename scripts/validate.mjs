@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Local validation for this repository. No dependencies.
 //   node scripts/validate.mjs
-// Checks: SKILL.md frontmatter, marketplace/plugin JSON, relative markdown links,
-// and a check for anything that looks like a real API token.
-import { readFileSync, readdirSync, statSync, existsSync, lstatSync } from "node:fs";
+// Checks: SKILL.md frontmatter, marketplace/plugin JSON, the plugin folder's contents,
+// relative markdown links, and a check for anything that looks like a real API token.
+import { readFileSync, readdirSync, statSync, existsSync, lstatSync, readlinkSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,7 +25,10 @@ function walk(dir, out = []) {
 }
 
 // --- SKILL.md frontmatter ---
-const skillsDir = join(root, "skills");
+// The Claude Code plugin lives in its own folder; everything else (CI, this script) stays outside it.
+const PLUGIN_DIR = "plugin";
+const pluginRoot = join(root, PLUGIN_DIR);
+const skillsDir = join(pluginRoot, "skills");
 const skillNames = readdirSync(skillsDir).filter((n) => statSync(join(skillsDir, n)).isDirectory());
 if (skillNames.length === 0) fail("skills/: no skills found");
 for (const dir of skillNames) {
@@ -66,7 +69,7 @@ function readJson(p) {
   }
 }
 const mpPath = join(root, ".claude-plugin", "marketplace.json");
-const plPath = join(root, ".claude-plugin", "plugin.json");
+const plPath = join(pluginRoot, ".claude-plugin", "plugin.json");
 const mp = readJson(mpPath);
 const pl = readJson(plPath);
 if (mp) {
@@ -85,14 +88,44 @@ if (pl) {
   if (mp && !(mp.plugins ?? []).some((p) => p.name === pl.name))
     fail(`${rel(plPath)}: name "${pl.name}" has no matching marketplace entry`);
 }
-// The repository root is the plugin: it must hold the skills and the MCP config as real files,
-// because a plugin installed from a directory listing does not follow links out of its folder.
-if (mp && !(mp.plugins ?? []).some((p) => p.name === pl?.name && p.source === "./"))
-  fail(`${rel(mpPath)}: the "${pl?.name}" plugin must use source "./" (the repository root)`);
-for (const f of [".mcp.json", ".claude-plugin/icon.png", "skills/botpods-platform/SKILL.md"])
-  if (!existsSync(join(root, f))) fail(`${f} is missing`);
-for (const k of ["version", "license", "homepage", "privacyPolicyUrl", "icon"])
+// The plugin folder must hold the skills and the MCP config as real files, because a plugin
+// installed from a directory listing does not follow links out of its folder.
+if (mp && !(mp.plugins ?? []).some((p) => p.name === pl?.name && p.source === `./${PLUGIN_DIR}`))
+  fail(`${rel(mpPath)}: the "${pl?.name}" plugin must use source "./${PLUGIN_DIR}"`);
+for (const f of [".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE", "skills/botpods-platform/SKILL.md"])
+  if (!existsSync(join(pluginRoot, f))) fail(`${PLUGIN_DIR}/${f} is missing`);
+for (const k of ["version", "license", "homepage", "privacyPolicyUrl"])
   if (pl && !pl[k]) fail(`${rel(plPath)}: missing "${k}"`);
+
+// The plugin directory accepts only Markdown, text, JSON, YAML and images, so the plugin folder
+// holds nothing else: no scripts, no tool configs, no links.
+const ALLOWED_TOP = new Set([".claude-plugin", ".mcp.json", "README.md", "LICENSE", "skills"]);
+const ALLOWED_EXT = /\.(md|txt|json|ya?ml|png|jpe?g|gif|svg|webp)$/i;
+for (const name of readdirSync(pluginRoot))
+  if (!ALLOWED_TOP.has(name)) fail(`${PLUGIN_DIR}/${name}: not allowed in the plugin folder`);
+for (const name of readdirSync(join(pluginRoot, ".claude-plugin")))
+  if (name !== "plugin.json") fail(`${PLUGIN_DIR}/.claude-plugin/${name}: not allowed in the plugin folder`);
+(function checkPluginFiles(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const l = lstatSync(p);
+    if (l.isSymbolicLink()) fail(`${rel(p)}: links are not allowed in the plugin folder`);
+    else if (l.isDirectory()) checkPluginFiles(p);
+    else if (p !== join(pluginRoot, "LICENSE") && !ALLOWED_EXT.test(name)) fail(`${rel(p)}: file type not allowed in the plugin folder`);
+  }
+})(pluginRoot);
+
+// The Gemini CLI extension is the repository root: it loads skills/ from there, so skills/ is a
+// relative link to the plugin's skills, and its version follows the plugin's.
+const gxPath = join(root, "gemini-extension.json");
+const gx = readJson(gxPath);
+let skillsLink = null;
+try {
+  skillsLink = lstatSync(join(root, "skills")).isSymbolicLink() ? readlinkSync(join(root, "skills")) : null;
+} catch {}
+if (skillsLink !== `${PLUGIN_DIR}/skills`) fail(`skills must be a link to ${PLUGIN_DIR}/skills (for the Gemini CLI extension)`);
+if (gx && pl && gx.version !== pl.version) fail(`${rel(gxPath)}: version ${gx.version} differs from plugin.json ${pl.version}`);
+if (gx?.contextFileName && !existsSync(join(root, gx.contextFileName))) fail(`${rel(gxPath)}: ${gx.contextFileName} is missing`);
 
 // --- files: links and denylist ---
 const files = walk(root).filter((f) => !/\.(png|jpg|gif)$/.test(f));

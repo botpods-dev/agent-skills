@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "botpods",
-      "source": "./",
+      "source": "./plugin",
       "description": "BotPods platform skills: concepts, auth, agents, sessions, MCP connections, automation and sandbox pools.",
       "category": "development",
       "tags": [

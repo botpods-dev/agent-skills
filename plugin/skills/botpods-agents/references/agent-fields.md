@@ -14,13 +14,15 @@ Source: the public API reference, https://docs.botpods.app/api-reference/agents/
 | `providers` | 1 to 16 upstream provider slugs |
 | `fallbackModels` | up to 3 models tried in order |
 
-Leave them out to inherit tenant defaults (`GET /settings/runtime`).
+Leave them out to inherit tenant defaults (`GET /v1/settings/runtime`, via `botpods_api_get`).
 
 ## `limits`
 
 `limits.max_turns` 1-200, `limits.timeout_s` 10-900, `limits.on_sandbox_lost` `continue` or `fail`. camelCase aliases (`maxTurns`, `timeoutS`, `onSandboxLost`) are accepted. Out-of-range values return `400 invalid_request`.
 
 ## Tool grants
+
+Fields sent in `botpods_create_agent` / `botpods_update_agent`:
 
 ```json
 "tools": [
@@ -41,7 +43,7 @@ With `tool_loading: "lazy"` only `preload: true` grants are offered up front; th
 
 ## Listing
 
-`GET /agents` supports search and pagination (`limit` 1-200, `cursor`). Without `limit` it returns all agents in one response.
+`botpods_list_agents` (`GET /v1/agents`) supports search and pagination (`limit` 1-200, `cursor`). Without `limit` it returns all agents in one response.
 
 ## Archive effects
 

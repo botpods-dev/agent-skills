@@ -1,10 +1,10 @@
 # Scopes
 
-A scope allows one kind of action. A role is a set of scopes; a role binding gives a role to a service account and can be restricted to specific agents and/or end users. Service accounts never receive governance scopes (roles, members, service accounts, settings): those are console-only.
+A scope allows one kind of action. Over MCP the user picks an access level when connecting, and the connection's scopes are the user's role narrowed to that level. For REST, a role is a set of scopes; a role binding gives a role to a service account and can be restricted to specific agents and/or end users. Service accounts never receive governance scopes (roles, members, service accounts, settings): those are console-only.
 
 | Group | Scopes | Allows |
 | --- | --- | --- |
-| Agents | `agents:read`, `agents:write` | Read, create, update, publish, archive agents. `agents:read` also covers `GET /models`, `/models/catalog`, `/models/endpoints`. |
+| Agents | `agents:read`, `agents:write` | Read, create, update, publish, archive agents. `agents:read` also covers `GET /v1/models`, `/models/catalog`, `/models/endpoints`. |
 | Sessions and runs | `sessions:read`, `sessions:write`, `runs:write` | `sessions:read`: read sessions, events, history, files, security events. `sessions:write`: create sessions, upload attachments. `runs:write`: send messages, approve, reject, answer, dismiss, cancel runs. |
 | Environments | `environments:read`, `environments:write` | Environments and the tenant default environment. |
 | MCP and secrets | `connections:read`, `connections:write`, `secrets:read`, `secrets:write` | MCP connections (discover, approve tools, permissions, authorize, delete) and secrets. Secret values are never readable. |

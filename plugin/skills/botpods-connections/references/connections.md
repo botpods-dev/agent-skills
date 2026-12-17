@@ -52,18 +52,22 @@ Local (a process in the agent's sandbox):
 
 Discovery for a local server starts it on the tenant's placement, lists tools and stops it. No secret values are delivered during discovery, so a server that needs its secret just to start may fail discovery. A cold `npx` start on a customer pool can be slow; retry once.
 
-## Secrets: create bodies
+## Secrets: console-created
+
+Secret values are entered by the user in the console Secrets page (`/secrets`, see [console reference](../../botpods-platform/references/console.md)); never send one through a tool call. What you can rely on afterwards: `GET /v1/secrets` lists metadata (name, kind, category, scope, `allowed_hosts` or `allowed_origins`, sync status, revision, never the value), and connections and agents refer to a secret by name.
+
+The console creates secrets with these shapes (shown for the metadata; the value fields are filled in by the user, not by you):
 
 ```json
-{"name": "GITHUB_TOKEN", "kind": "static", "category": "workspace", "value": "<from the user's environment>",
+{"name": "GITHUB_TOKEN", "kind": "static", "category": "workspace",
  "allowed_hosts": ["api.github.com"], "scope": "specific_agents", "agent_ids": ["agt-00000000-0000-4000-8000-000000000000"]}
 ```
 
 ```json
 {"name": "ACME_LOGIN", "kind": "fields", "category": "browser",
- "fields": [{"key": "username", "name": "Username", "type": "email", "value": "..."},
-            {"key": "password", "name": "Password", "type": "password", "value": "..."}],
+ "fields": [{"key": "username", "name": "Username", "type": "email"},
+            {"key": "password", "name": "Password", "type": "password"}],
  "allowed_origins": ["https://app.example.com"], "scope": "all_agents"}
 ```
 
-Response `201`: `secret` (metadata, never the value), `policy` (agent access) and `sync` (`syncedAgents`, `updatedAgents`, `failedAgents`). Errors: `400 invalid_request`, `400 agent_not_found` (`error.field` is `agent_ids`), `409 revision_conflict`.
+Create response `201`: `secret` (metadata, never the value), `policy` (agent access) and `sync` (`syncedAgents`, `updatedAgents`, `failedAgents`). Errors: `400 invalid_request`, `400 agent_not_found` (`error.field` is `agent_ids`), `409 revision_conflict`.
