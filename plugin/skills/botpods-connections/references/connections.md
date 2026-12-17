@@ -24,10 +24,10 @@ Local (a process in the agent's sandbox):
   "transport": "local_stdio",
   "auth_type": "none",
   "local": {
-    "command": "npx",
-    "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"],
+    "command": "SERVER_COMMAND",
+    "args": ["/workspace"],
     "env": {},
-    "egress_hosts": ["registry.npmjs.org"]
+    "egress_hosts": ["api.example.com"]
   }
 }
 ```
@@ -36,7 +36,7 @@ Local (a process in the agent's sandbox):
 
 ## Local server secrets
 
-`local.env` maps an environment variable to a secret name: `{"TRACKER_TOKEN": "TRACKER_TOKEN"}`. The secret must be kind `static`, its `allowed_hosts` must cover every `egress_hosts` entry, and the agent must have access. On a customer-run pool `egress_hosts` must be exact hostnames (no wildcards).
+The `env` object inside `local` maps an environment variable to a secret name: `{"TRACKER_TOKEN": "TRACKER_TOKEN"}`. The secret must be kind `static`, its `allowed_hosts` must cover every `egress_hosts` entry, and the agent must have access. On a customer-run pool `egress_hosts` must be exact hostnames (no wildcards).
 
 ## Placement errors
 
@@ -50,7 +50,7 @@ Local (a process in the agent's sandbox):
 
 ## Discovery notes
 
-Discovery for a local server starts it on the tenant's placement, lists tools and stops it. No secret values are delivered during discovery, so a server that needs its secret just to start may fail discovery. A cold `npx` start on a customer pool can be slow; retry once.
+Discovery for a local server starts it on the tenant's placement, lists tools and stops it. No secret values are delivered during discovery, so a server that needs its secret just to start may fail discovery. A cold start on a customer pool can be slow; retry once.
 
 ## Secrets: console-created
 

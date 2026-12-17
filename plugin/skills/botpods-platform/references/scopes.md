@@ -1,6 +1,6 @@
 # Scopes
 
-A scope allows one kind of action. Over MCP the user picks an access level when connecting, and the connection's scopes are the user's role narrowed to that level. For REST, a role is a set of scopes; a role binding gives a role to a service account and can be restricted to specific agents and/or end users. Service accounts never receive governance scopes (roles, members, service accounts, settings): those are console-only.
+A scope allows one kind of action. Over MCP the user picks an access level when connecting, and the connection's scopes are the user's role narrowed to that level. For REST, a role is a set of scopes; a role binding gives a role to a service account and can be restricted to specific agents and/or end users. Service accounts never receive governance scopes (roles, members, service accounts, tenant configuration): those are console-only.
 
 | Group | Scopes | Allows |
 | --- | --- | --- |
