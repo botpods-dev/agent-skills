@@ -27,7 +27,7 @@ On older Claude Code versions, add the marketplace first:
 | [`botpods-sessions`](skills/botpods-sessions/SKILL.md) | Sessions, messages, polling session events, approving, rejecting, answering and cancelling runs |
 | [`botpods-connections`](skills/botpods-connections/SKILL.md) | MCP connections, tool discovery and approval, permissions, OAuth, secrets |
 | [`botpods-automation`](skills/botpods-automation/SKILL.md) | Schedules, webhook triggers and outbound webhooks |
-| [`botpods-sandbox-pools`](skills/botpods-sandbox-pools/SKILL.md) | Managing remote sandbox pools |
+| [`botpods-sandbox-pools`](skills/botpods-sandbox-pools/SKILL.md) | What remote sandbox pools are and how to manage them in the console |
 
 ## Sign in
 
@@ -37,9 +37,9 @@ To change the access level, run `/mcp` and authenticate again. To revoke access,
 
 ## What Claude will and will not do
 
-- It reads state before it writes, and asks you to confirm before anything destructive or costly: archiving or deleting, cancelling runs, creating schedules or triggers, handling secrets, starting sessions.
+- It reads state before it writes, and asks you to confirm before anything destructive or costly: archiving or deleting, cancelling runs, creating or deleting schedules, deleting secrets or webhooks, starting sessions.
 - It never asks for a token or a secret value in the chat. You enter secret values in the console.
-- When something cannot be done through the MCP server (team members, roles, service accounts, tenant settings, plan limits, widening its own access), it tells you why and sends you to the right console page with short steps.
+- When something cannot be done through the MCP server (team members, roles, service accounts, tenant settings, secret values, triggers, webhook creation, sandbox pools, plan limits, widening its own access), it tells you why and sends you to the right console page with short steps.
 
 ## Links
 

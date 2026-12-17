@@ -5,13 +5,13 @@ description: Start BotPods sessions, send messages, follow runs by polling sessi
 
 # BotPods sessions and runs
 
-Read `botpods-platform` first (MCP connection, IDs, errors, console hand-off). Calls below are tool calls on the BotPods MCP server; operations are also named by their REST path so they map to the generic tools.
+Read `botpods-platform` first (MCP connection, IDs, errors, console hand-off). Calls below are tool calls on the BotPods MCP server; operations are also named by their REST path as documentation. There is no generic API tool: anything without a named tool is done by the user in the console (`botpods_console_guide`).
 
 A **session** is a conversation with one **published** agent. Each message starts a **run**. Only one run is active per session; later messages queue (`status: queued`).
 
 Scopes (Operate preset): `sessions:write` creates sessions and uploads attachments, `runs:write` sends messages and decides on runs, `sessions:read` reads sessions, events and files.
 
-**Sessions and messages cost money and cannot be deleted.** Confirm with the user before creating a session or sending a message the first time, and keep test prompts short.
+**Sessions and messages cost money.** `botpods_delete_session` removes a session permanently: confirm first. Confirm with the user before creating a session or sending a message the first time, and keep test prompts short.
 
 ## Workflow: test an agent
 
@@ -48,7 +48,7 @@ When `run.waiting_approval` appears, read `pendingApproval` from `botpods_get_ru
 | --- | --- |
 | A tool call | `botpods_approve_run` or `botpods_reject_run` with `run_id` and `call_id` (the `callId`). `allow_always: true` on approve stops asking for that MCP tool; only use it if the user says so. |
 | A question (`toolName` is `ask_user_question`) | `botpods_answer_run` with `run_id`, `call_id` and `answers` (`{"<question text>": "<answer>"}`). Ask the user; do not invent answers. |
-| A secret (`toolName` is `request_secret`) | The user provides the value in the console Playground (never in chat or tool arguments). Or call `botpods_api_write` with `POST /v1/runs/RUN_ID/dismiss-secret` and body `{"call_id": "..."}` to continue without it. |
+| A secret (`toolName` is `request_secret`) | The user provides the value in the console Playground (never in chat or tool arguments). Or call `botpods_dismiss_run_secret` with `run_id` and `call_id` to continue without it. |
 
 Conflicts: `409 run_not_waiting` (the run moved on), `call_id_mismatch` (use the current `callId`), `call_already_resolved`. Repeating the same decision is an idempotent `200`.
 
@@ -56,16 +56,17 @@ Conflicts: `409 run_not_waiting` (the run moved on), `call_id_mismatch` (use the
 
 ## Other reads
 
-- `botpods_api_get` `/v1/sessions` with `query` `limit=20` and `agent_id` lists the acting user's sessions (`all_users=1` for all users, `automation=0` to hide scheduled and trigger sessions).
-- `/v1/sessions/SESSION_ID` with `query` `{"view": "status"}` skips the messages.
-- `/v1/sessions/SESSION_ID/files` with `query` `{"path": "/"}` lists workspace files; `/v1/sessions/SESSION_ID/security-events` lists blocked outbound requests and secret use.
+- `botpods_list_sessions` with `limit` and `agent_id` lists the acting user's sessions (`all_users=1` for all users, `automation=0` to hide scheduled and trigger sessions).
+- `botpods_get_session` returns one session; pass `view: "status"` to skip the messages.
+- `botpods_list_session_files` with `path: "/"` lists workspace files.
+- Session security events (blocked outbound requests, secret use) have no tool: the user reads them in the console.
 
 ## Examples
 
 Each line is one tool call.
 
 ```text
-botpods_api_get {"path": "/v1/sessions", "query": {"limit": 5}}
+botpods_list_sessions {"limit": 5}
 botpods_get_agent {"agent_id": "AGENT_ID"}
 botpods_create_session {"agent_id": "AGENT_ID", "title": "Smoke test", "message": "Summarize: the launch moved to Friday; Dana owns the checklist."}
 botpods_get_session_events {"session_id": "SESSION_ID", "after": 0, "wait_seconds": 10}

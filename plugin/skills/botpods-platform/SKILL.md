@@ -5,7 +5,7 @@ description: Core concepts, MCP connection, errors, pagination and resource IDs 
 
 # BotPods platform (core)
 
-BotPods runs AI agents in sandboxes and exposes everything through one API. This skill is the starting point: read it first, then use the specialised skills (`botpods-agents`, `botpods-sessions`, `botpods-connections`, `botpods-automation`, `botpods-sandbox-pools`). You work through the BotPods MCP tools; the operations below are named by their REST path (for example `POST /v1/sessions`) so they map directly to the generic tools.
+BotPods runs AI agents in sandboxes and exposes everything through one API. This skill is the starting point: read it first, then use the specialised skills (`botpods-agents`, `botpods-sessions`, `botpods-connections`, `botpods-automation`, `botpods-sandbox-pools`). You work through the BotPods MCP tools; the operations below are named by their REST path (for example `POST /v1/sessions`) as documentation; you call the named tools listed below.
 
 ## Using the BotPods MCP tools
 
@@ -15,21 +15,21 @@ The hosted MCP server is `https://platform.botpods.app/mcp`. It signs the user i
 
 The tools you see are filtered by the scopes granted to the connection.
 
-Curated tools (use one whenever it exists). They take path ids as `agent_id`, `session_id`, `run_id`, `connection_id`, with body fields flattened next to them:
+There is no generic API tool: every operation has a named tool, and anything without one is done by the user in the console. The tools take path ids as named below (`agent_id`, `session_id`, `run_id`, `call_id`, `connection_id`, ...), with body fields and query parameters flattened next to them:
 
-- Agents: `botpods_list_agents`, `botpods_get_agent`, `botpods_create_agent`, `botpods_update_agent`, `botpods_publish_agent`, `botpods_list_models`, `botpods_list_environments`
-- Sessions and runs: `botpods_create_session`, `botpods_send_message`, `botpods_get_session_history`, `botpods_get_session_events` (polls with `wait_seconds` 0-10; pass the previous result's `last` as `after`; there is no SSE or WebSocket over MCP), `botpods_get_run`, `botpods_approve_run`, `botpods_reject_run`, `botpods_answer_run`, `botpods_cancel_run`
-- Connections: `botpods_list_connections`, `botpods_create_connection`, `botpods_discover_connection_tools`, `botpods_approve_connection_tools`
-- Automation and usage: `botpods_list_schedules`, `botpods_create_schedule`, `botpods_get_usage`
+- Agents: `botpods_list_agents`, `botpods_get_agent` (`agent_id`), `botpods_create_agent`, `botpods_update_agent` (`agent_id`), `botpods_publish_agent` (`agent_id`), `botpods_archive_agent` (`agent_id`), `botpods_list_models`, `botpods_list_model_catalog`
+- Environments: `botpods_list_environments`, `botpods_get_environment` (`environment_id`), `botpods_create_environment`, `botpods_update_environment` (`environment_id`), `botpods_delete_environment` (`environment_id`)
+- Sessions: `botpods_list_sessions`, `botpods_get_session` (`session_id`), `botpods_create_session`, `botpods_send_message` (`session_id`), `botpods_get_session_history` (`session_id`), `botpods_get_session_events` (`session_id`, `after`, `wait_seconds` 0-10; pass the previous result's `last` as `after`; there is no SSE or WebSocket over MCP), `botpods_list_session_files` (`session_id`), `botpods_delete_session` (`session_id`)
+- Runs: `botpods_get_run` (`run_id`), `botpods_approve_run` (`run_id`, `call_id`, optional `allow_always`), `botpods_reject_run` (`run_id`, `call_id`), `botpods_answer_run` (`run_id`, `call_id`, `answers`), `botpods_dismiss_run_secret` (`run_id`, `call_id`), `botpods_cancel_run` (`run_id`)
+- Connections: `botpods_list_connections`, `botpods_get_connection` (`connection_id`), `botpods_create_connection`, `botpods_discover_connection_tools` (`connection_id`), `botpods_approve_connection_tools` (`connection_id`), `botpods_get_connection_permissions` (`connection_id`), `botpods_update_connection_permissions` (`connection_id`, `revision`, `tools`), `botpods_authorize_connection` (`connection_id`), `botpods_delete_connection` (`connection_id`)
+- Secrets: `botpods_list_secrets` (names and policies only, never values), `botpods_delete_secret` (`secret_name`)
+- Schedules: `botpods_list_schedules`, `botpods_create_schedule`, `botpods_delete_schedule` (`schedule_id`)
+- Triggers: `botpods_list_triggers`, `botpods_delete_trigger` (`trigger_id`)
+- Webhooks: `botpods_list_webhooks`, `botpods_get_webhook` (`webhook_id`), `botpods_update_webhook` (`webhook_id`), `botpods_delete_webhook` (`webhook_id`), `botpods_list_webhook_deliveries` (`webhook_id`)
+- Usage: `botpods_get_usage`, `botpods_list_usage_by_agent`, `botpods_list_billable_runs`
+- Console hand-off: `botpods_console_guide {topic?}` gives console links and steps; use it proactively when a task needs the console.
 
-Generic tools (for anything without a curated tool):
-
-- `botpods_api_search`: find an operation by keyword, or pass `operation_id` for its schema.
-- `botpods_api_get {path, query?}`: reads.
-- `botpods_api_write {method: POST|PUT|PATCH, path, query?, body?}`: writes.
-- `botpods_api_delete {path, query?}`: deletes.
-
-`path` must start with `/v1/`, contain concrete ids, and have no query string (put it in `query`). `botpods_console_guide {topic?}` gives console links and steps; use it proactively when a task needs the console.
+Console only (no tool exists; send the user to the console with `botpods_console_guide` and the table in `references/console.md`): anything that sets or returns a secret value (setting secrets, creating triggers, whose signing secret is shown once, creating webhooks, rotating a webhook secret, sandbox pool registration tokens), runtime settings, budgets, managed end users, sandbox pools, the default environment, local MCP pool placement, the audit log, model endpoints and provider lookup, compute and egress usage breakdowns, session security events, and browser sessions.
 
 Not available over MCP: token exchange, WebSocket and SSE streams, binary uploads and downloads, the pool connector protocol, and governance (members, roles, service accounts, tenant settings). Over MCP you act as the signed-in user; acting as an end user with `x-platform-user-id` is a REST and service-account feature only.
 
@@ -87,12 +87,12 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 | Session | `ses-<uuid>` (older ones may differ) |
 | Run | returned as `run.id` |
 | Secret | addressed by name (letters, digits, `_`, starts with a letter, max 64) |
-| Model | `vendor/model` (for example `anthropic/claude-sonnet-4.5`); list with `botpods_list_models` (`GET /v1/models`) |
+| Model | `vendor/model` (for example `anthropic/claude-sonnet-4.5`); list with `botpods_list_models` |
 
 ## Conventions
 
 - JSON in and out. Success responses have `"ok": true`; errors have `{"ok": false, "error": {"code", "message"}}`. Branch on `error.code`, not `message`.
-- **Pagination**: list endpoints take `limit` (1 to 200) and return `next_cursor`; pass it back as `cursor` until it is `null`. The audit log pages with `before` (a ULID) instead. Without `limit`, `GET /v1/agents` returns everything.
+- **Pagination**: list endpoints take `limit` (1 to 200) and return `next_cursor`; pass it back as `cursor` until it is `null`. Without `limit`, `GET /v1/agents` returns everything.
 - **Acting as an end user** (REST and service accounts only): send `x-platform-user-id: tusr_...` to act as that user. Without it a service account acts as the tenant's default user. Over MCP you act as the signed-in user. List endpoints return the acting user's items; add `all_users=1` to list across users.
 - Timestamps are epoch milliseconds. Request bodies use snake_case; some response objects (a session, a run) use camelCase.
 - Rate limits: `429` with a `Retry-After` header (seconds). Wait, then retry.
@@ -105,7 +105,7 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 | `401 unauthenticated` / `invalid_token` | Over MCP: the sign-in expired or was revoked. Over REST: the token is missing, malformed, expired or revoked. | MCP: the user re-authenticates with `/mcp` (or signs in again after revoking under Connect your agent, Connected apps). REST: check the `Authorization: Bearer` header is sent; if the token expired or was revoked, the user creates a new one (console, Service accounts). |
 | `403 insufficient_scope` | The scope this operation needs was not granted: to this MCP connection, or to the token's role. | Name the missing scope to the user. MCP: reconnect with a wider access level (`/mcp`, re-authenticate). REST: add it to the role or use a wider preset. See [Operations you can't do](#operations-you-cant-do--send-the-user-to-the-console). |
 | `403 forbidden_resource` / `agent_access_denied` | The scope is granted, but the role binding is restricted to other agents or users. | The user widens the binding's restriction in the console. |
-| `403 acting_user_denied` | The `x-platform-user-id` user does not exist, is inactive, or is outside the binding (REST only). | Drop the header, or list users (`GET /v1/users`) and pick an active one the binding allows. |
+| `403 acting_user_denied` | The `x-platform-user-id` user does not exist, is inactive, or is outside the binding (REST only). | Drop the header, or ask the user to pick an active one the binding allows. |
 | `403 limit_exceeded` / `hosted_compute_not_entitled` | The plan does not include this. | Send the user to Plan & limits in the console. |
 | `404 not_found` | Wrong ID, wrong acting user, or the agent is not published. | List the resource first; check the agent status (and `x-platform-user-id` on REST). |
 | `409 *` | State conflict, for example `agent_archived`, `environment_required`, `run_not_waiting`, `revision_conflict`. | Read the current state, then retry with fresh data. |
@@ -157,16 +157,16 @@ botpods_list_agents {"limit": 5}
 botpods_list_models {}
 botpods_list_agents {"limit": 50, "cursor": "NEXT_CURSOR"}
 botpods_get_usage {}
-botpods_api_get {"path": "/v1/audit-logs", "query": {"limit": 5}}
-botpods_api_get {"path": "/v1/users", "query": {"limit": 5}}
+botpods_list_secrets {}
+botpods_list_usage_by_agent {}
 ```
 
 1. `botpods_list_agents` verifies the connection and lists agents (needs `agents:read`).
 2. `botpods_list_models` lists the models the tenant may use (needs `agents:read`).
 3. Paging: pass `next_cursor` back as `cursor` until it is `null`.
 4. `botpods_get_usage` shows usage and spend (needs `usage:read`).
-5. The audit log needs `audit:read`; without it the tool returns `insufficient_scope`.
-6. Listing end users needs `users:read`. Take real ids from the result; never invent them.
+5. `botpods_list_secrets` returns secret names and policies, never values (needs `secrets:read`).
+6. `botpods_list_usage_by_agent` breaks usage down per agent (needs `usage:read`). Take real ids from results; never invent them.
 
 ## Related
 

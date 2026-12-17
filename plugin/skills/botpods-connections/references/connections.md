@@ -54,7 +54,7 @@ Discovery for a local server starts it on the tenant's placement, lists tools an
 
 ## Secrets: console-created
 
-Secret values are entered by the user in the console Secrets page (`/secrets`, see [console reference](../../botpods-platform/references/console.md)); never send one through a tool call. What you can rely on afterwards: `GET /v1/secrets` lists metadata (name, kind, category, scope, `allowed_hosts` or `allowed_origins`, sync status, revision, never the value), and connections and agents refer to a secret by name.
+Secret values are entered by the user in the console Secrets page (`/secrets`, see [console reference](../../botpods-platform/references/console.md)); never send one through a tool call. What you can rely on afterwards: `botpods_list_secrets` lists metadata (name, kind, category, scope, `allowed_hosts` or `allowed_origins`, sync status, revision, never the value), and connections and agents refer to a secret by name.
 
 The console creates secrets with these shapes (shown for the metadata; the value fields are filled in by the user, not by you):
 

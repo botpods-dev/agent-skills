@@ -16,7 +16,7 @@ Docs host: https://docs.botpods.app
 | Rename the tenant, set the model-provider key, delete the tenant | [/settings](https://platform.botpods.app/settings) | Open Settings. Administrators only. | [Team, tenants and settings](https://docs.botpods.app/guides/team-and-tenants) |
 | Connect a coding agent or widen its access | [/connect-agent](https://platform.botpods.app/connect-agent) (Connect your agent) | Follow the page: for OAuth, add the MCP server URL and sign in (revoke or review under Connected apps); for CI and REST, pick a scope preset, create the service account and token and store it in their CI secret store. Install the skills. | [Connect your coding agent](https://docs.botpods.app/guides/agents/connect-your-agent) |
 | See or raise plan limits (agents, sessions, hosted compute, ...) | [/plan-limits](https://platform.botpods.app/plan-limits) (Plan & limits) | Read what the plan includes and current usage. Plan changes are not available through the API. | [Errors, limits and pagination](https://docs.botpods.app/guides/errors) |
-| Read or export the audit log in the UI | [/audit-logs](https://platform.botpods.app/audit-logs) | Filter by actor, action, outcome and date; export JSONL or CSV. (Reading is also possible with `GET /v1/audit-logs` and `audit:read`.) | [Audit log](https://docs.botpods.app/guides/audit-log) |
+| Read or export the audit log in the UI | [/audit-logs](https://platform.botpods.app/audit-logs) | Filter by actor, action, outcome and date; export JSONL or CSV. The audit log has no MCP tool. | [Audit log](https://docs.botpods.app/guides/audit-log) |
 | Set tenant budget caps | [/usage](https://platform.botpods.app/usage) (Usage & Budgets) | Fill Tenant Budget Controls (daily and monthly USD), Save Budgets. | [Usage and budgets](https://docs.botpods.app/guides/usage-and-budgets) |
 
 ## File uploads
@@ -49,4 +49,4 @@ Docs host: https://docs.botpods.app
 - `403 limit_exceeded` or `hosted_compute_not_entitled`: /plan-limits.
 - `401 invalid_token` after it worked before: over MCP, the sign-in expired or was revoked, so re-authenticate with `/mcp`. Over REST, the token expired or was revoked: /service-accounts, Credentials, Generate API Token.
 - Agent cannot run because no model key is configured: /settings, add the key.
-- An MCP connection needs OAuth: call `POST /v1/connections/CONNECTION_ID/authorize` (`botpods_api_write`), give the user the returned `authorize_url` to open; or /mcp-servers, Authorize OAuth.
+- An MCP connection needs OAuth: call `botpods_authorize_connection` with the `connection_id`, give the user the returned `authorize_url` to open; or /mcp-servers, Authorize OAuth.

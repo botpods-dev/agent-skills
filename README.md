@@ -9,7 +9,7 @@ Skills that teach coding agents (Claude Code, Codex, Cursor and others) to work 
 | [`botpods-sessions`](plugin/skills/botpods-sessions/SKILL.md) | Sessions, messages, polling session events, approving, rejecting, answering and cancelling runs |
 | [`botpods-connections`](plugin/skills/botpods-connections/SKILL.md) | MCP connections, tool discovery and approval, permissions, OAuth, secrets |
 | [`botpods-automation`](plugin/skills/botpods-automation/SKILL.md) | Schedules, webhook triggers and outbound webhooks |
-| [`botpods-sandbox-pools`](plugin/skills/botpods-sandbox-pools/SKILL.md) | Managing remote sandbox pools |
+| [`botpods-sandbox-pools`](plugin/skills/botpods-sandbox-pools/SKILL.md) | What remote sandbox pools are and how to manage them in the console |
 
 Documentation: [docs.botpods.app](https://docs.botpods.app/). API base URL: `https://platform.botpods.app/v1`.
 
@@ -104,7 +104,7 @@ Copy any folder under `plugin/skills/` into your agent's skills directory (for e
 
 BotPods runs an MCP server at `https://platform.botpods.app/mcp` (Streamable HTTP, stateless). It supports OAuth sign-in (MCP authorization with PKCE, dynamic client registration and Client ID Metadata Documents) and, for CI and headless use, the same service-account token as the REST API sent as `Authorization: Bearer <token>`. `tools/list` is filtered by the granted scopes.
 
-Tools are prefixed `botpods_`: agents, models and environments, sessions and runs (including approve, reject, answer and cancel), MCP connections, schedules, usage, plus `botpods_api_search`, `botpods_api_get`, `botpods_api_write` and `botpods_api_delete` for any other `/v1/...` operation (reads, writes and deletes are separate tools) and `botpods_console_guide` for where to do something in the console. Not available over MCP: token exchange, WebSocket and SSE streams (poll with `botpods_get_session_events`), binary uploads and downloads, the pool connector protocol, and governance (members, roles, service accounts, tenant settings). Tool errors for those include a `console` object with a link and steps.
+Tools are prefixed `botpods_` and every one is named for what it does; there is no generic API tool. Agents (list, get, create, update, publish, archive, models, model catalog search), environments (list, get, create, update, delete), sessions (list, get, create, send message, history, events, files, delete), runs (get, approve, reject, answer, dismiss secret request, cancel), MCP connections (list, get, create, discover and approve tools, permissions, authorize, delete), secrets (list names and policies, delete), schedules (list, create, delete), triggers (list, delete), outbound webhooks (list, get, update, delete, deliveries), usage (summary, by agent, billable runs), and `botpods_console_guide` for where to do something in the console. Everything else is done by the user in the console: anything that sets or returns a secret (secret values, trigger and webhook creation, webhook secret rotation, pool registration tokens), runtime settings, budgets, managed end users, sandbox pools, the default environment, the audit log and governance. Not available over MCP: token exchange, WebSocket and SSE streams (poll with `botpods_get_session_events`), binary uploads and downloads, and the pool connector protocol. Tool errors for those include a `console` object with a link and steps.
 
 ### Sign in with OAuth (default)
 

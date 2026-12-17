@@ -1,15 +1,15 @@
 ---
 name: botpods-sandbox-pools
-description: List, create, edit, re-enroll and revoke BotPods remote sandbox pools (customer-run compute), and place environments on them. Use when an agent's sandboxes should run on the customer's own infrastructure instead of the hosted pool.
+description: Explain BotPods remote sandbox pools (customer-run compute) and guide the user through managing them in the console, and place environments on them. Use when an agent's sandboxes should run on the customer's own infrastructure instead of the hosted pool.
 ---
 
 # BotPods sandbox pools
 
-Read `botpods-platform` first (it covers connecting the MCP server, IDs, errors and the console hand-off). There are no curated pool tools: use `botpods_api_get`, `botpods_api_write` and `botpods_api_delete` with the `/v1/...` paths shown (find them with `botpods_api_search`).
+Read `botpods-platform` first (it covers connecting the MCP server, IDs, errors and the console hand-off).
 
-By default sandboxes run on the built-in `hosted` pool. A **remote pool** runs them on the customer's machines: the customer runs a connector there, which connects out to the platform. This skill covers **pool management through the API only** (the connector protocol itself is not available over MCP); installing and running the connector is customer-side and is documented at https://docs.botpods.app/guides/sandbox-pools.
+By default sandboxes run on the built-in `hosted` pool. A **remote pool** runs them on the customer's machines: the customer runs a connector there, which connects out to the platform. **There are no pool tools over MCP.** All pool management (create, edit, re-enroll, revoke, registration tokens) is done by the user in the console, because creating a pool and re-enrolling it produce a one-time registration token. Your job is to explain the concepts, send the user to the console with `botpods_console_guide` (topic `sandbox-pools`) and the Environments row of `botpods-platform/references/console.md`, and then do the environment part with the tools. Installing and running the connector is customer-side and is documented at https://docs.botpods.app/guides/sandbox-pools.
 
-Scopes: `sandbox_pools:read` and `sandbox_pools:write` (not part of the Build or Operate presets: ask the user to add them to the role if needed). Environments use `environments:write`.
+Scopes for the user's console role: `sandbox_pools:read` and `sandbox_pools:write` (not part of the Build or Operate presets). Environments use `environments:write`.
 
 ## Concepts
 
@@ -20,58 +20,40 @@ Scopes: `sandbox_pools:read` and `sandbox_pools:write` (not part of the Build or
 
 ## Workflow: move agents onto the customer's pool
 
-1. `GET /v1/sandbox-pools`: see existing pools and their status, capabilities and `connector` (connected, last seen, version).
-2. `POST /v1/sandbox-pools` with `name` and `capabilities`. The response has the `pool` (`status: pending`) and a `registration` token (valid one hour, one enrollment). **The token is shown once.** Tell the user to hand it to the connector on their infrastructure; do not repeat it in chat or write it to files.
-3. Wait until the pool is `active` and connected (poll `GET /v1/sandbox-pools/{id}`; it needs the connector to be running, which is the customer's step).
-4. Create an environment on the pool: `POST /v1/environments` with `"sandbox_pool": "sbp_..."`, a `workspace_instance` from the pool's `instanceTypes`, and `browser_enabled` only if the pool declares `browser`. Until the pool has connected once, this fails `409 pool_instances_unknown`.
-5. Point an agent at the environment (`botpods-agents`).
-6. Optional: `PUT /v1/settings/local-mcp-pool` with `{"pool": "sbp_..."}` places local MCP servers on it (needs the `mcp` capability; see `botpods-connections`).
+1. **User, in the console** (Environments page, sandbox pools): create the pool with a name and `capabilities`. The console shows a registration token (valid one hour, one enrollment) **once**. The user hands it to the connector on their infrastructure; never ask them to paste it into the chat.
+2. **User**: wait until the pool is `active` and the connector shows as connected (it needs the connector running, which is the customer's step). Ask them for the pool id (`sbp_...`) and the sizes listed under its instance types.
+3. **You**: create an environment on the pool with `botpods_create_environment`: `sandbox_pool` set to the `sbp_...` id, a `workspace_instance` from the pool's `instanceTypes`, and `browser_enabled` only if the pool declares `browser`. Until the pool has connected once, this fails `409 pool_instances_unknown`. Change one with `botpods_update_environment`.
+4. **You**: point an agent at the environment (`botpods-agents`, `environment_id`).
+5. Optional, **user in the console**: place local MCP servers on the pool (the tenant's local MCP placement; needs the `mcp` capability; see `botpods-connections`). There is no tool for it.
 
-## Maintenance
+Environments are the only pool-related thing the tools touch: `botpods_list_environments`, `botpods_get_environment`, `botpods_create_environment`, `botpods_update_environment`, `botpods_delete_environment`. The tenant default environment is also console only.
 
-- `PATCH /v1/sandbox-pools/{id}` with `name` and/or `capabilities`. `409 pool_in_use` if you remove a capability something relies on; `409 conflict` for a revoked pool; `400 hosted_pool_immutable` for `hosted`.
-- `POST /v1/sandbox-pools/{id}/tokens` issues a new one-time registration token (re-enroll, for example when moving the connector to a new machine). Enrolling replaces the pool's keys: confirm first.
-- `DELETE /v1/sandbox-pools/{id}` revokes the pool permanently and closes its connection; runs that need it fail afterwards. `409 pool_in_use` while an environment uses it. **Confirm with the user and list the affected environments first.**
+## Maintenance (user, in the console)
+
+- Rename a pool or change its `capabilities`. Removing a capability something relies on fails with `409 pool_in_use`; a revoked pool cannot be edited; `hosted` cannot be changed.
+- Issue a new one-time registration token (re-enroll, for example when moving the connector to a new machine). Enrolling replaces the pool's keys, so the user should confirm first.
+- Revoke a pool: permanent, closes its connection, and runs that need it fail afterwards. It is refused (`pool_in_use`) while an environment uses it. Before the user revokes, list the affected environments with `botpods_list_environments` and tell them which to move or delete (`botpods_update_environment`, `botpods_delete_environment`; confirm deletes first).
 
 Errors on environments and pools: `invalid_sandbox_pool`, `pool_lacks_workspace`, `pool_lacks_browser`, `pool_lacks_mcp`, `pool_in_use`, `pool_instances_unknown`, and plan limits `403 limit_exceeded` / `hosted_compute_not_entitled` (send the user to /plan-limits, see `botpods-platform/references/console.md`).
 
 ## Examples
 
-List pools (needs `sandbox_pools:read`; the hosted pool comes first) and read one:
+See which environments exist and which pool they use:
 
 ```text
-botpods_api_get {"path": "/v1/sandbox-pools"}
-botpods_api_get {"path": "/v1/sandbox-pools/POOL_ID"}
-```
-
-Create a pool (needs `sandbox_pools:write`); the one-time registration token is in the response:
-
-```text
-botpods_api_write {"method": "POST", "path": "/v1/sandbox-pools", "body": {"name": "On-prem cluster", "capabilities": ["workspace", "browser"]}}
-```
-
-Rename or change capabilities:
-
-```text
-botpods_api_write {"method": "PATCH", "path": "/v1/sandbox-pools/POOL_ID", "body": {"name": "On-prem cluster", "capabilities": ["workspace", "browser", "mcp"]}}
-```
-
-New one-time registration token for the connector (confirm first):
-
-```text
-botpods_api_write {"method": "POST", "path": "/v1/sandbox-pools/POOL_ID/tokens"}
+botpods_list_environments {}
 ```
 
 Environment on the pool, using a size the pool reported (replace `SIZE` with one of its `instanceTypes`):
 
 ```text
-botpods_api_write {"method": "POST", "path": "/v1/environments", "body": {"name": "On-prem workspace", "sandbox_pool": "POOL_ID", "workspace_instance": "SIZE", "browser_enabled": false}}
+botpods_create_environment {"name": "On-prem workspace", "sandbox_pool": "POOL_ID", "workspace_instance": "SIZE", "browser_enabled": false}
 ```
 
-Revoke (permanent; confirm first):
+Hand-off for everything else:
 
 ```text
-botpods_api_delete {"path": "/v1/sandbox-pools/POOL_ID"}
+botpods_console_guide {"topic": "sandbox-pools"}
 ```
 
 ## Related

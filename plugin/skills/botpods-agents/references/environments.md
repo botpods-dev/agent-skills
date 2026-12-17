@@ -15,7 +15,7 @@ Which environment a session uses, in order: the session's `environment_id`, the 
 | `standard-3` | 2 vCPU | 8 GiB |
 | `standard-4` | 4 vCPU | 12 GiB |
 
-Remote pools report their own sizes (`instanceTypes` in `GET /v1/sandbox-pools`, via `botpods_api_get`).
+Remote pools report their own sizes (`instanceTypes`); the user sees them on the console Environments page (see `botpods-sandbox-pools`). Set `sandbox_pool` and a size on `botpods_create_environment` or `botpods_update_environment`.
 
 ## Fields
 
