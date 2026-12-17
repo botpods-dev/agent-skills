@@ -16,5 +16,6 @@
     "api",
     "skills"
   ],
-  "privacyPolicyUrl": "https://botpods.app/privacy"
+  "privacyPolicyUrl": "https://botpods.app/privacy",
+  "icon": "./.claude-plugin/icon.png"
 }
