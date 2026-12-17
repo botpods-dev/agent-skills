@@ -169,6 +169,7 @@ const DIRECTORY_WORDS = [
   [/\$\{|\$[A-Z_]{2,}/, "variable"],
   [/&#x?[0-9a-f]+;/i, "character code"],
   [/\{\{/, "template"],
+  [/\b(authorization|bearer|env)\b|bp_tok_/i, "credential header or environment block"],
   [/\bwindow\.\w/, "browser address code"],
 ];
 for (const f of files.filter((p) => p.startsWith(pluginRoot + "/") && p !== join(pluginRoot, "LICENSE"))) {

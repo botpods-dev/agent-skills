@@ -12,31 +12,17 @@ Remote:
   "transport": "remote_http",
   "url": "https://mcp.example.com/mcp",
   "auth_type": "static_headers",
-  "static_headers": {"Authorization": "TRACKER_TOKEN"}
+  "static_headers": {"X-Api-Key": "TRACKER_KEY"}
 }
 ```
 
-Local (a process in the agent's sandbox):
-
-```json
-{
-  "name": "Filesystem",
-  "transport": "local_stdio",
-  "auth_type": "none",
-  "local": {
-    "command": "SERVER_COMMAND",
-    "args": ["/workspace"],
-    "env": {},
-    "egress_hosts": ["api.example.com"]
-  }
-}
-```
+Local (a process in the agent's sandbox): `transport` is `local_stdio`, `auth_type` is usually `none`, and the `local` object describes the process to start and its `egress_hosts`. Its exact fields are in the `botpods_create_connection` tool schema.
 
 `name` is 1 to 80 characters. Remote URLs must be HTTPS on a public MCP host the platform allows.
 
 ## Local server secrets
 
-The `env` object inside `local` maps an environment variable to a secret name: `{"TRACKER_TOKEN": "TRACKER_TOKEN"}`. The secret must be kind `static`, its `allowed_hosts` must cover every `egress_hosts` entry, and the agent must have access. On a customer-run pool `egress_hosts` must be exact hostnames (no wildcards).
+The variable map inside `local` maps a variable name to a secret name, for example `TRACKER_KEY` to the secret `TRACKER_KEY`. The secret must be kind `static`, its `allowed_hosts` must cover every `egress_hosts` entry, and the agent must have access. On a customer-run pool `egress_hosts` must be exact hostnames (no wildcards).
 
 ## Placement errors
 

@@ -21,10 +21,10 @@ Review the tool list with the user before approving; approve only what the task 
 ## Authentication of a connection (`auth_type`)
 
 - `none`.
-- `static_headers`: `{"static_headers": {"Authorization": "SECRET_NAME"}}` maps a header name to the **name** of a stored secret, never a value. The secret must be kind `static` and its `allowed_hosts` must include the connection URL's host; the agent must have access to the secret.
+- `static_headers`: `{"static_headers": {"X-Api-Key": "SECRET_NAME"}}` maps a header name to the **name** of a stored secret, never a value. The secret must be kind `static` and its `allowed_hosts` must include the connection URL's host; the agent must have access to the secret.
 - `oauth`: after creating, call `botpods_authorize_connection` (`POST /v1/connections/{id}/authorize`). It returns `authorize_url`: give it to the user to open and sign in; the connection then becomes connected. (Also possible in the console, see `botpods-platform/references/console.md`.)
 
-For `local_stdio`, `local` holds `command`, `args`, `env` (variable name to **secret name**), and `egress_hosts` (exact hostnames the process may reach; empty blocks all network). The process only sees placeholders; the real value is substituted on outbound requests to the listed hosts. Local servers need a placement set once for the tenant (`hosted` or an `sbp_...` pool id). It has no tool: the user sets it in the console (`botpods_console_guide`); tell them which to pick. While unset, discovery returns `409` and runs that need one are refused with `local_mcp_pool_required`. Confirm the placement with the user. Details: `references/connections.md`.
+For `local_stdio`, `local` describes the process to start, a map from variable name to **secret name** (see the tool schema), and `egress_hosts` (exact hostnames the process may reach; empty blocks all network). The process only sees placeholders; the real value is substituted on outbound requests to the listed hosts. Local servers need a placement set once for the tenant (`hosted` or an `sbp_...` pool id). It has no tool: the user sets it in the console (`botpods_console_guide`); tell them which to pick. While unset, discovery returns `409` and runs that need one are refused with `local_mcp_pool_required`. Confirm the placement with the user. Details: `references/connections.md`.
 
 ## Per-tool approval preferences
 
@@ -61,10 +61,10 @@ botpods_list_connections {}
 botpods_list_secrets {}
 ```
 
-Add a remote MCP server whose Authorization header comes from a secret the user already stored in the console (needs `connections:write`). The secret's `allowed_hosts` must include `mcp.example.com`:
+Add a remote MCP server whose `X-Api-Key` header comes from a secret the user already stored in the console (needs `connections:write`). The secret's `allowed_hosts` must include `mcp.example.com`:
 
 ```text
-botpods_create_connection {"name": "Example tracker", "transport": "remote_http", "url": "https://mcp.example.com/mcp", "auth_type": "static_headers", "static_headers": {"Authorization": "EXAMPLE_API_KEY"}}
+botpods_create_connection {"name": "Example tracker", "transport": "remote_http", "url": "https://mcp.example.com/mcp", "auth_type": "static_headers", "static_headers": {"X-Api-Key": "EXAMPLE_API_KEY"}}
 ```
 
 Discover, then approve the tools the user chose:
