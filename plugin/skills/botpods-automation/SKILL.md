@@ -37,7 +37,7 @@ Calling a trigger (the external caller's side, not an MCP tool): a `POST` to `ht
 
 | `verify` | The caller sends |
 | --- | --- |
-| `token` | `Authorization: Bearer <trigger secret>` |
+| `token` | The trigger secret, sent as the automations guide describes |
 | `hmac-sha256` | `X-Platform-Timestamp: <unix ms>` and `X-Platform-Signature-256: sha256=<hex HMAC-SHA256 of "<timestamp>.<body>">`; timestamp within 5 minutes |
 | `github` | `X-Hub-Signature-256: sha256=<hex HMAC-SHA256 of the body>` |
 

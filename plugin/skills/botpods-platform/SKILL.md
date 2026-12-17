@@ -39,7 +39,7 @@ When a tool error includes a `console` object (`url`, `steps`, `docs_url`), rela
 
 ## Running without MCP (CI and scripts)
 
-Only for headless runs where the OAuth sign-in is not possible. OAuth tokens work only on the MCP server, not on the REST API, so REST uses a service-account token (format `bp_tok_<kid>.<secret>`) sent as `Authorization: Bearer`. REST base URL: `https://platform.botpods.app/v1`; every request carries the header `Authorization: Bearer` followed by the token.
+Only for headless runs where the OAuth sign-in is not possible. OAuth tokens work only on the MCP server, not on the REST API, so REST uses a service-account token, sent as the authentication guide describes (https://docs.botpods.app/guides/authentication). REST base URL: `https://platform.botpods.app/v1`.
 
 **Never ask the user to paste a token into the chat, and never print, log or write one to a file.** The user keeps it in their CI secret store.
 
@@ -98,7 +98,7 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 
 | Status / code | Meaning | What to do |
 | --- | --- | --- |
-| `401 unauthenticated` / `invalid_token` | Over MCP: the sign-in expired or was revoked. Over REST: the token is missing, malformed, expired or revoked. | MCP: the user reconnects the server in their client and authenticates (or signs in again after revoking under Connect your agent, Connected apps). REST: check the `Authorization: Bearer` header is sent; if the token expired or was revoked, the user creates a new one (console, Service accounts). |
+| `401 unauthenticated` / `invalid_token` | Over MCP: the sign-in expired or was revoked. Over REST: the token is missing, malformed, expired or revoked. | MCP: the user reconnects the server in their client and authenticates (or signs in again after revoking under Connect your agent, Connected apps). REST: check the token is sent with each request; if the token expired or was revoked, the user creates a new one (console, Service accounts). |
 | `403 insufficient_scope` | The scope this operation needs was not granted: to this MCP connection, or to the token's role. | Name the missing scope to the user. MCP: reconnect with a wider access level (reconnect the server, authenticate again). REST: add it to the role or use a wider preset. See [Operations you can't do](#operations-you-cant-do--send-the-user-to-the-console). |
 | `403 forbidden_resource` / `agent_access_denied` | The scope is granted, but the role binding is restricted to other agents or users. | The user widens the binding's restriction in the console. |
 | `403 acting_user_denied` | The `x-platform-user-id` user does not exist, is inactive, or is outside the binding (REST only). | Drop the header, or ask the user to pick an active one the binding allows. |
