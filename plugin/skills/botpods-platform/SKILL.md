@@ -19,7 +19,7 @@ There is no generic API tool: every operation has a named tool, and anything wit
 
 - Agents: `botpods_list_agents`, `botpods_get_agent` (`agent_id`), `botpods_create_agent`, `botpods_update_agent` (`agent_id`), `botpods_publish_agent` (`agent_id`), `botpods_archive_agent` (`agent_id`), `botpods_list_models`, `botpods_list_model_catalog`, `botpods_list_model_endpoints` (`model`)
 - Environments: `botpods_list_environments`, `botpods_get_environment` (`environment_id`), `botpods_create_environment`, `botpods_update_environment` (`environment_id`), `botpods_delete_environment` (`environment_id`)
-- Sessions: `botpods_list_sessions`, `botpods_get_session` (`session_id`), `botpods_create_session`, `botpods_send_message` (`session_id`), `botpods_get_session_history` (`session_id`), `botpods_get_session_events` (`session_id`, `after`, `wait_seconds` 0-10; pass the previous result's `last` as `after`; there is no SSE or WebSocket over MCP), `botpods_list_session_files` (`session_id`), `botpods_list_session_security_events` (`session_id`), `botpods_generate_session_image` (`session_id`, `model`, `prompt`; billed like a run), `botpods_delete_session` (`session_id`)
+- Sessions: `botpods_list_sessions`, `botpods_get_session` (`session_id`), `botpods_create_session`, `botpods_send_message` (`session_id`), `botpods_get_session_history` (`session_id`), `botpods_get_session_events` (`session_id`, `after`, `wait_seconds` 0-10; the previous result's `last` is the next `after`; there is no SSE or WebSocket over MCP), `botpods_list_session_files` (`session_id`), `botpods_list_session_security_events` (`session_id`), `botpods_generate_session_image` (`session_id`, `model`, `prompt`; billed like a run), `botpods_delete_session` (`session_id`)
 - Runs: `botpods_get_run` (`run_id`), `botpods_approve_run` (`run_id`, `call_id`, optional `allow_always`), `botpods_reject_run` (`run_id`, `call_id`), `botpods_answer_run` (`run_id`, `call_id`, `answers`), `botpods_dismiss_run_secret` (`run_id`, `call_id`), `botpods_cancel_run` (`run_id`)
 - Connections: `botpods_list_connections`, `botpods_get_connection` (`connection_id`), `botpods_create_connection`, `botpods_discover_connection_tools` (`connection_id`), `botpods_approve_connection_tools` (`connection_id`), `botpods_get_connection_permissions` (`connection_id`), `botpods_update_connection_permissions` (`connection_id`, `revision`, `tools`), `botpods_authorize_connection` (`connection_id`), `botpods_delete_connection` (`connection_id`)
 - Secrets: `botpods_list_secrets` (names and policies only, never values), `botpods_delete_secret` (`secret_name`)
@@ -92,7 +92,7 @@ Treat IDs as opaque strings returned by the API; never build them yourself.
 ## Conventions
 
 - JSON in and out. Success responses have `"ok": true`; errors have `{"ok": false, "error": {"code", "message"}}`. Branch on `error.code`, not `message`.
-- **Pagination**: list endpoints take `limit` (1 to 200) and return `next_cursor`; pass it back as `cursor` until it is `null`. Without `limit`, `GET /v1/agents` returns everything.
+- **Pagination**: list endpoints take `limit` (1 to 200) and return `next_cursor`; send it back as `cursor` until it is `null`. Without `limit`, `GET /v1/agents` returns everything.
 - **Acting as an end user** (REST and service accounts only): send `x-platform-user-id: tusr_...` to act as that user. Without it a service account acts as the tenant's default user. Over MCP you act as the signed-in user. List endpoints return the acting user's items; add `all_users=1` to list across users.
 - Timestamps are epoch milliseconds. Request bodies use snake_case; some response objects (a session, a run) use camelCase.
 - Rate limits: `429` with a `Retry-After` header (seconds). Wait, then retry.
@@ -163,7 +163,7 @@ botpods_list_usage_by_agent {}
 
 1. `botpods_list_agents` verifies the connection and lists agents (needs `agents:read`).
 2. `botpods_list_models` lists the models the tenant may use (needs `agents:read`).
-3. Paging: pass `next_cursor` back as `cursor` until it is `null`.
+3. Paging: send `next_cursor` back as `cursor` until it is `null`.
 4. `botpods_get_usage` shows usage and spend (needs `usage:read`).
 5. `botpods_list_secrets` returns secret names and policies, never values (needs `secrets:read`).
 6. `botpods_list_usage_by_agent` breaks usage down per agent (needs `usage:read`). Take real ids from results; never invent them.

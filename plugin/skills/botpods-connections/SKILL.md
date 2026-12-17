@@ -42,7 +42,7 @@ A secret value can never be read back, by you or the agent. Agents use a placeho
 | `browser_session` | `browser` | Saved browser session, captured in the console |
 
 - `botpods_list_secrets` lists names, kinds, scopes, hosts and sync status. That is all you do with secrets over MCP, plus `botpods_delete_secret`.
-- **A secret value must never pass through the chat, files or tool arguments, so the user creates, replaces or rotates secrets in the console Secrets page** (`/secrets`, see [console hand-off](../botpods-platform/references/console.md)). Call `botpods_console_guide` for the steps and relay them. Tell the user the name, kind, allowed hosts (or origins) and agent scope to use, so the connection or agent you set up afterwards can reference it by name.
+- **A secret value must never go through the chat, files or tool arguments, so the user creates, replaces or rotates secrets in the console Secrets page** (`/secrets`, see [console hand-off](../botpods-platform/references/console.md)). Call `botpods_console_guide` for the steps and relay them. Tell the user the name, kind, allowed hosts (or origins) and agent scope to use, so the connection or agent you set up afterwards can reference it by name.
 - Rules the console applies when the user creates or replaces a secret (name: letters, digits, `_`, starts with a letter, up to 64 chars; replacing an existing name needs `"replace_of": {"revision": <current revision>}`, otherwise `409 revision_conflict`; scope `all_agents` or `specific_agents` with `agent_ids`; it updates the agents' `secret_refs` automatically). There is no tool for it, because it needs the value.
 - `botpods_delete_secret` (`secret_name`) removes it from every agent at once. Confirm first.
 

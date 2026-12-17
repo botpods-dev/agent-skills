@@ -25,7 +25,7 @@ botpods_get_session_events {"session_id": "SESSION_ID", "after": 0, "wait_second
 
 - `after=N` returns events with `seq` greater than N. Start at 0.
 - `wait_seconds` (0-10) holds the call open until new events arrive or the time is up; use it instead of tight loops.
-- The result has `events` and `last`. Pass `last` as the next `after`.
+- The result has `events` and `last`. Use `last` as the next `after`.
 - Stop when a `run.finished` event arrives (`data.status` is `completed`, `failed` or `cancelled`).
 - Each page holds up to 100 events (the `limit` parameter); keep paging while a page is full.
 

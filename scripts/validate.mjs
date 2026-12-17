@@ -92,9 +92,9 @@ if (pl) {
 // installed from a directory listing does not follow links out of its folder.
 if (mp && !(mp.plugins ?? []).some((p) => p.name === pl?.name && p.source === `./${PLUGIN_DIR}`))
   fail(`${rel(mpPath)}: the "${pl?.name}" plugin must use source "./${PLUGIN_DIR}"`);
-for (const f of [".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE", "skills/botpods-platform/SKILL.md"])
+for (const f of [".claude-plugin/plugin.json", ".claude-plugin/icon.png", ".mcp.json", "README.md", "LICENSE", "skills/botpods-platform/SKILL.md"])
   if (!existsSync(join(pluginRoot, f))) fail(`${PLUGIN_DIR}/${f} is missing`);
-for (const k of ["version", "license", "homepage", "privacyPolicyUrl"])
+for (const k of ["version", "license", "homepage", "privacyPolicyUrl", "icon"])
   if (pl && !pl[k]) fail(`${rel(plPath)}: missing "${k}"`);
 
 // The plugin directory accepts only Markdown, text, JSON, YAML and images, so the plugin folder
@@ -104,7 +104,7 @@ const ALLOWED_EXT = /\.(md|txt|json|ya?ml|png|jpe?g|gif|svg|webp)$/i;
 for (const name of readdirSync(pluginRoot))
   if (!ALLOWED_TOP.has(name)) fail(`${PLUGIN_DIR}/${name}: not allowed in the plugin folder`);
 for (const name of readdirSync(join(pluginRoot, ".claude-plugin")))
-  if (name !== "plugin.json") fail(`${PLUGIN_DIR}/.claude-plugin/${name}: not allowed in the plugin folder`);
+  if (name !== "plugin.json" && name !== "icon.png") fail(`${PLUGIN_DIR}/.claude-plugin/${name}: not allowed in the plugin folder`);
 (function checkPluginFiles(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
