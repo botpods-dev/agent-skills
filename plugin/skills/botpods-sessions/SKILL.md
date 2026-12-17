@@ -35,7 +35,7 @@ Events have a `seq`, `runId`, `kind`, `data` and, for transcript items, `message
 
 | Tool | Use |
 | --- | --- |
-| `botpods_get_session_events` | Poll with `after` and `wait_seconds` (0-10). Returns `events` and `last`; pass `last` as the next `after`. |
+| `botpods_get_session_events` | Poll with `after` and `wait_seconds` (0-10). Returns `events` and `last`; the next poll uses that `last` as its `after`. |
 | `botpods_get_session_history` | The transcript, newest first, paged with `before`. |
 
 REST alternatives (not available over MCP): `GET /v1/sessions/SESSION_ID/stream` (Server-Sent Events) and `GET /v1/sessions/SESSION_ID/ws` (WebSocket). Details: `references/events.md`.
@@ -48,7 +48,7 @@ When `run.waiting_approval` appears, read `pendingApproval` from `botpods_get_ru
 | --- | --- |
 | A tool call | `botpods_approve_run` or `botpods_reject_run` with `run_id` and `call_id` (the `callId`). `allow_always: true` on approve stops asking for that MCP tool; only use it if the user says so. |
 | A question (`toolName` is `ask_user_question`) | `botpods_answer_run` with `run_id`, `call_id` and `answers` (`{"<question text>": "<answer>"}`). Ask the user; do not invent answers. |
-| A secret (`toolName` is `request_secret`) | The user provides the value in the console Playground (never in chat or tool arguments). Or call `botpods_dismiss_run_secret` with `run_id` and `call_id` to continue without it. |
+| A secret (`toolName` is `request_secret`) | You never see, ask for or handle the value. Tell the user to enter it in the console Playground. Or call `botpods_dismiss_run_secret` with `run_id` and `call_id` to continue without it. |
 
 Conflicts: `409 run_not_waiting` (the run moved on), `call_id_mismatch` (use the current `callId`), `call_already_resolved`. Repeating the same decision is an idempotent `200`.
 
@@ -57,7 +57,7 @@ Conflicts: `409 run_not_waiting` (the run moved on), `call_id_mismatch` (use the
 ## Other reads
 
 - `botpods_list_sessions` with `limit` and `agent_id` lists the acting user's sessions (`all_users=1` for all users, `automation=0` to hide scheduled and trigger sessions).
-- `botpods_get_session` returns one session; pass `view: "status"` to skip the messages.
+- `botpods_get_session` returns one session; `view: "status"` skips the messages.
 - `botpods_list_session_files` with `path: "/"` lists workspace files.
 - `botpods_list_session_security_events` (`session_id`) lists blocked outbound requests, secret use and approval events.
 - `botpods_generate_session_image` (`session_id`, `model`, `prompt`) generates an image with the named image model and stores it as a session attachment. It is billed like a run: confirm first.
