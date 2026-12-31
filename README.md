@@ -37,7 +37,7 @@ The buttons add the hosted MCP server; your editor then opens a browser to sign 
 There are two ways. Use OAuth sign-in with the hosted MCP server (section 3) when you work interactively: no token to create or store. Use a service-account token for CI and headless runs, and for the REST API.
 
 - **OAuth (recommended)**: add `https://platform.botpods.app/mcp` to your client with no header. The client opens your browser, you sign in to the BotPods console, pick a tenant and the access to grant, and the agent acts as you with your current role narrowed to what you granted. See [Scope presets](#scope-presets) for the access levels. You can revoke it any time in the console under Connect your agent, then Connected apps.
-- **Service-account token (CI and headless)**: created once in the [platform console](https://platform.botpods.app):
+- **Service-account token (CI and headless)**: created once in the [platform console](https://platform.botpods.app/app):
 
   1. **Roles**: create a role with the smallest preset that covers the job (below).
   2. **Service accounts**: create a service account and attach the role.
